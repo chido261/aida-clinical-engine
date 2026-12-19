@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import fasesJson from "@/config/clinica/v1/fases.json";
-import { REGLAS_V1, obtenerFase, validarFases } from "./cargar";
+import lecturasJson from "@/config/clinica/v1/lecturas.json";
+import patronesJson from "@/config/clinica/v1/patrones.json";
+import hipoglucemiaJson from "@/config/clinica/v1/hipoglucemia.json";
+import glucosaAltaJson from "@/config/clinica/v1/glucosa-alta.json";
+import {
+  REGLAS_V1,
+  obtenerFase,
+  validarFases,
+  validarGlucosaAlta,
+  validarHipoglucemia,
+  validarLecturas,
+  validarPatrones,
+} from "./cargar";
 import { idsFase } from "./esquemas";
 
 // Carga de la configuración: REGLAS_V1 congelado y esquema que rechaza datos mal formados.
@@ -66,5 +78,153 @@ describe("cargar fases.json", () => {
     const datos = copia();
     romper(datos);
     expect(() => validarFases(datos)).toThrow(/Configuración clínica inválida/);
+  });
+});
+
+describe("cargar lecturas.json y patrones.json", () => {
+  const copiaLecturas = () => structuredClone(lecturasJson) as unknown as Editable & { momentos: Editable[]; respuestas: Editable[] };
+  const copiaPatrones = () => structuredClone(patronesJson) as unknown as Record<string, Editable>;
+
+  it("acepta los archivos actuales y los congela", () => {
+    expect(() => validarLecturas(copiaLecturas())).not.toThrow();
+    expect(() => validarPatrones(copiaPatrones())).not.toThrow();
+    expect(Object.isFrozen(REGLAS_V1.lecturas.momentos[0])).toBe(true);
+    expect(Object.isFrozen(REGLAS_V1.patrones.tendencia.grupos)).toBe(true);
+  });
+
+  const lecturasInvalidas: Array<[string, (d: ReturnType<typeof copiaLecturas>) => void]> = [
+    ["momento desconocido", (d) => {
+      d.momentos[0].id = "a_media_tarde";
+    }],
+    ["momento repetido", (d) => {
+      d.momentos[1].id = d.momentos[0].id;
+    }],
+    ["antes de dormir contando para avance", (d) => {
+      d.momentos[6].cuenta_para_avance = true;
+    }],
+    ["momento de 2 h en el grupo de ayuno", (d) => {
+      d.momentos[1].grupo_patrones = "ayuno_al_despertar";
+    }],
+    ["plan diario con antes de dormir", (d) => {
+      (d.plan_diario as Editable).momentos = ["ayuno_al_despertar", "antes_de_dormir"];
+    }],
+    ["plan diario con fase inexistente", (d) => {
+      (d.plan_diario as Editable).fases = ["FASE_3"];
+    }],
+    ["falta una respuesta", (d) => {
+      d.respuestas.pop();
+    }],
+    ["acción con espacios", (d) => {
+      d.respuestas[1].acciones = ["Reconocer el logro"];
+    }],
+  ];
+
+  it.each(lecturasInvalidas)("lecturas rechaza: %s", (_nombre, romper) => {
+    const datos = copiaLecturas();
+    romper(datos);
+    expect(() => validarLecturas(datos)).toThrow(/Configuración clínica inválida en config\/clinica\/v1\/lecturas.json/);
+  });
+
+  const patronesInvalidos: Array<[string, (d: ReturnType<typeof copiaPatrones>) => void]> = [
+    ["rango bajo invertido", (d) => {
+      const lb = d.lecturas_bajas_frecuentes as Editable & { min: number; max: number };
+      lb.min = lb.max + 1;
+    }],
+    ["grupo de tendencia desconocido", (d) => {
+      d.tendencia.grupos = ["antes_de_comer"];
+    }],
+    ["caída brusca con grupo de 2 h", (d) => {
+      d.caida_brusca.grupo = "dos_horas";
+    }],
+    ["Fase 1 sin la oferta de Fase 2", (d) => {
+      ((d.lecturas_bajas_frecuentes.sin_medicamentos as Editable).FASE_1 as Editable).accion = "otra";
+    }],
+  ];
+
+  it.each(patronesInvalidos)("patrones rechaza: %s", (_nombre, romper) => {
+    const datos = copiaPatrones();
+    romper(datos);
+    expect(() => validarPatrones(datos)).toThrow(/Configuración clínica inválida en config\/clinica\/v1\/patrones.json/);
+  });
+});
+
+describe("cargar hipoglucemia.json y glucosa-alta.json", () => {
+  type Hipo = Record<string, Editable> & { niveles: Editable[] };
+  const copiaHipo = () => structuredClone(hipoglucemiaJson) as unknown as Hipo;
+  const copiaAlta = () => structuredClone(glucosaAltaJson) as unknown as Record<string, Editable>;
+  const tramos = (d: Hipo) => d.control.tramos as Array<Editable & { min: number; max: number }>;
+
+  it("acepta los archivos actuales y los congela", () => {
+    expect(() => validarHipoglucemia(copiaHipo())).not.toThrow();
+    expect(() => validarGlucosaAlta(copiaAlta())).not.toThrow();
+    expect(Object.isFrozen(REGLAS_V1.hipoglucemia.control.tramos[1])).toBe(true);
+    expect(Object.isFrozen(REGLAS_V1.glucosaAlta.sintomas_alarma.sintomas)).toBe(true);
+  });
+
+  const hipoInvalidos: Array<[string, (d: Hipo) => void]> = [
+    ["hueco entre 70–84 y recuperado", (d) => {
+      tramos(d)[1].max = (tramos(d)[1].max as number) - 1;
+    }],
+    ["recuperado distinto del tramo recuperado", (d) => {
+      d.control.recuperado_desde = (d.control.recuperado_desde as number) + 1;
+    }],
+    ["nivel 2 encimado con nivel 1", (d) => {
+      d.niveles[1].menor_que = (d.niveles[0].min as number) + 1;
+    }],
+    ["nivel 1 sin llegar al umbral de inicio", (d) => {
+      d.niveles[0].max = (d.niveles[0].max as number) - 1;
+    }],
+    ["mensaje que no es de seguridad", (d) => {
+      d.niveles[0].mensaje = "hipo_nivel_1";
+    }],
+    ["alerta después de cerrar el evento", (d) => {
+      (d.seguimiento.sin_respuesta as Editable).minutos_para_alerta = 90;
+    }],
+    ["miel y jugo no marcados como tratamiento", (d) => {
+      (d as unknown as Editable).miel_y_jugo_son_tratamiento = false;
+    }],
+    ["referencia que no es URL", (d) => {
+      (d as unknown as Editable).referencias = ["CDC"];
+    }],
+    ["urgencias sin contar todos los 15-15 del evento", (d) => {
+      d.urgencias.cuenta_todos_los_15_15_del_evento = false;
+    }],
+    ["15-15 sin lectura que no abre evento", (d) => {
+      d.sintomas_sin_lectura.abre_evento = false;
+    }],
+  ];
+
+  it.each(hipoInvalidos)("hipoglucemia rechaza: %s", (_nombre, romper) => {
+    const datos = copiaHipo();
+    romper(datos);
+    expect(() => validarHipoglucemia(datos)).toThrow(
+      /Configuración clínica inválida en config\/clinica\/v1\/hipoglucemia.json/,
+    );
+  });
+
+  const altaInvalidos: Array<[string, (d: Record<string, Editable>) => void]> = [
+    ["sin síntomas de alarma", (d) => {
+      d.sintomas_alarma.sintomas = [];
+    }],
+    ["se mantiene con 1 sola lectura", (d) => {
+      d.se_mantiene.minimo_lecturas = 1;
+    }],
+    ["permite dosis correctivas", (d) => {
+      (d as unknown as Editable).nunca_dosis_correctivas = false;
+    }],
+    ["síntomas de alarma sin ir a urgencias", (d) => {
+      d.sintomas_alarma.accion = "volver_a_medir";
+    }],
+    ["sin síntomas que no deja mandar a la tabla", (d) => {
+      d.sin_sintomas.manda_tabla_por_momento = false;
+    }],
+  ];
+
+  it.each(altaInvalidos)("glucosa alta rechaza: %s", (_nombre, romper) => {
+    const datos = copiaAlta();
+    romper(datos);
+    expect(() => validarGlucosaAlta(datos)).toThrow(
+      /Configuración clínica inválida en config\/clinica\/v1\/glucosa-alta.json/,
+    );
   });
 });

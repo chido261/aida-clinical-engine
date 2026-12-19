@@ -39,10 +39,10 @@ No se exige 100%, porque incluso una persona sin diabetes puede pasar de 140 des
 
 **Lecturas bajas frecuentes:** 3 o más lecturas en ayuno de 70–79 mg/dL en 7 días.
 
-- **Sin medicamentos:** en Fase 1, AIDA ofrece pasar a la Fase 2 (Protocolo 2), aunque todavía no cumpla el criterio de 2 horas. En Fase 2, AIDA le recuerda verificar que esté cumpliendo con sus porciones de carbohidratos.
-- **Con medicamentos:** AIDA recomienda que consulte a su médico para valorar las dosis, lo registra y genera una alerta en el panel del asesor.
+- **Sin medicamentos:** en Fase 1, AIDA ofrece pasar a la Fase 2 (Protocolo 2), aunque todavía no cumpla el criterio de 2 horas. En Fase 2, AIDA le recuerda verificar que esté cumpliendo con sus porciones de carbohidratos. La oferta de Fase 2 no exige el criterio de ayuno para avanzar; basta con las lecturas bajas frecuentes. En Diagnóstico no se ofrece la Fase 2; AIDA da la misma respuesta que en Fase 1 a una lectura de 70–79.
+- **Con medicamentos:** AIDA recomienda que consulte a su médico para valorar las dosis, lo registra y genera una alerta en el panel del asesor. Esto aplica en cualquier fase.
 
-**Caída brusca:** si el promedio en ayuno de los 7 días anteriores era de 130 mg/dL o más y aparece una lectura de 70–79, lo más probable es que el medicamento la esté bajando demasiado. AIDA recomienda consultar al médico para valorar la dosis, lo registra y genera una alerta en el panel del asesor. Un avance normal es gradual (por ejemplo, en ayuno: de \~200 a 160–200, luego 120–160, 90–120 y 85–110).
+**Caída brusca:** si el promedio en ayuno de los 7 días anteriores era de 130 mg/dL o más y aparece una lectura de 70–79, lo más probable es que el medicamento la esté bajando demasiado. AIDA recomienda consultar al médico para valorar la dosis, lo registra y genera una alerta en el panel del asesor. La caída brusca aplica solo a pacientes que toman medicamentos, y el promedio requiere al menos 3 ayunos en esos 7 días. Un avance normal es gradual (por ejemplo, en ayuno: de \~200 a 160–200, luego 120–160, 90–120 y 85–110).
 
 ## Mediciones y listas de alimentos
 
@@ -56,11 +56,13 @@ Las listas nunca se cierran: se construyen y se modifican en cualquier fase. Por
 
 **Los 6 momentos de Fase 1:** ayuno, 2 horas después del desayuno, antes de comer, 2 horas después de comer, antes de cenar y 2 horas después de cenar. Las mediciones antes de comer y antes de cenar se interpretan con la meta en ayuno.
 
+Los momentos de medición son los mismos en todas las fases. Diagnóstico usa el Protocolo 1 y sigue el mismo plan de 6 mediciones al día que la Fase 1; la Fase 2 no tiene un plan fijo de mediciones por ahora. Las mediciones 2 horas después del desayuno y 2 horas después de cenar se interpretan con la meta de 2 horas después de comer y cuentan como mediciones de 2 horas para la tendencia y para el avance de fase.
+
 ## Rangos meta y respuesta a lecturas
 
 AIDA interpreta cada lectura con la meta de la fase activa del paciente. Si no sabe en qué momento se tomó la lectura, pregunta antes de interpretarla.
 
-Momentos de medición: ayuno (al despertar, antes de comer) y 2 horas después de comer, contadas desde el inicio de la comida. La medición antes de dormir no se interpreta con rangos. AIDA solo recomienda irse a dormir por debajo de 160 mg/dL y, si está arriba, sugiere un paseo de 10 minutos.
+Momentos de medición: ayuno (al despertar, antes de comer) y 2 horas después de comer, contadas desde el inicio de la comida. La medición antes de dormir no se interpreta con rangos. AIDA solo recomienda irse a dormir por debajo de 160 mg/dL y, si está arriba, sugiere un paseo de 10 minutos. Una lectura de 160 mg/dL o más antes de dormir se considera arriba.
 
 | Lectura | Respuesta de AIDA |
 | --- | --- |
@@ -73,15 +75,19 @@ Momentos de medición: ayuno (al despertar, antes de comer) y 2 horas después d
 | Cualquier valor alto con síntomas de alarma | Urgencias (ver Glucosa alta) |
 | Momento no indicado | Preguntar si fue en ayuno o después de comer |
 
-**Tendencia:** cada cuerpo avanza a su ritmo. Una lectura arriba de la meta no se interpreta sola: AIDA la compara con el promedio de los 7 días anteriores del mismo tipo (ayuno con ayuno, 2 horas con 2 horas), si hay al menos 3 lecturas. Si mejoró, reconoce el avance y recuerda la meta. Por ejemplo, 160 después de comer, cuando hace 7 días el promedio era 180, es una mejora.
+En Diagnóstico, la respuesta a una lectura de 70–79 mg/dL es la misma que en Fase 1.
+
+**Tendencia:** cada cuerpo avanza a su ritmo. Una lectura arriba de la meta no se interpreta sola: AIDA la compara con el promedio de los 7 días anteriores del mismo tipo (ayuno con ayuno, 2 horas con 2 horas), si hay al menos 3 lecturas. Si mejoró, reconoce el avance y recuerda la meta. Mejoró significa que la lectura es menor que ese promedio; si es igual, no cuenta como mejora. Por ejemplo, en Fase 2, 160 después de comer, cuando hace 7 días el promedio era 180, es una mejora.
 
 ## Glucosa alta
 
 Un valor alto por sí solo no es una urgencia. La urgencia la marcan los síntomas.
 
+Valor alto significa una lectura por arriba de la meta de la fase para ese momento; antes de dormir, 160 mg/dL o más. Si el valor alto no tiene síntomas, AIDA usa la respuesta de la tabla para ese momento (ver Rangos meta y respuesta a lecturas) y solo agrega volver a medir según el protocolo.
+
 - **Valor alto sin síntomas:** AIDA responde con calma. Sugiere agua natural, caminar 10–15 minutos si es seguro, revisar la última comida y volver a medir según el protocolo.
-- **Valor alto con síntomas de alarma:** urgencias. Señales: somnolencia o confusión, sed extrema, orinar con mucha frecuencia, vómito, aliento con olor afrutado, respiración pesada, dolor en el pecho o falta de aire ([ADA](https://diabetes.org/sites/default/files/2023-09/medical-alert-tear-out-card.pdf)).
-- **Valor alto que se mantiene:** AIDA recomienda comentarlo con su médico. Como referencia, si la glucosa supera 240 mg/dL por más de un día ([MedlinePlus](https://medlineplus.gov/ency/patientinstructions/000079.htm)).
+- **Valor alto con síntomas de alarma:** urgencias. Señales: somnolencia o confusión, sed extrema, orinar con mucha frecuencia, vómito, aliento con olor afrutado, respiración pesada, dolor en el pecho o falta de aire ([ADA](https://diabetes.org/sites/default/files/2023-09/medical-alert-tear-out-card.pdf)). Los síntomas de alarma sin lectura o con una lectura normal también son urgencias.
+- **Valor alto que se mantiene:** AIDA recomienda comentarlo con su médico. Como referencia, si la glucosa supera 240 mg/dL por más de un día ([MedlinePlus](https://medlineplus.gov/ency/patientinstructions/000079.htm)). Se considera que se mantiene cuando hay al menos 2 lecturas mayores de 240 mg/dL separadas por más de 24 horas, sin ninguna lectura de 240 mg/dL o menos entre ellas.
 - AIDA nunca indica dosis correctivas de insulina ni de otros medicamentos.
 
 ## Hipoglucemia
@@ -91,12 +97,23 @@ Toda lectura menor de 70 mg/dL activa el protocolo 15-15 de inmediato, con o sin
 1. Tomar 15 g de carbohidrato de absorción rápida. Opciones: tabletas o gel de glucosa (según la etiqueta), ½ taza (120 ml) de jugo o refresco normal (no light), o 1 cucharada de azúcar o miel ([CDC](https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html)).
 2. Esperar 15 minutos y volver a medir.
 3. Si sigue por debajo de 70, repetir ([ADA](https://diabetes.org/living-with-diabetes/hypoglycemia-low-blood-glucose/symptoms-treatment)).
-4. Al superar 70, si no hay comida próxima, tomar una colación con proteína y carbohidrato.
+4. Ya recuperado (85 o más), si no hay comida próxima, tomar una colación con proteína y carbohidrato.
 
-**Urgencias de inmediato** si hay confusión, desmayo o convulsión, si la persona no puede tragar, o si la glucosa no sube de 70 después de repetir. Si no puede tragar o está inconsciente, no se le da nada por la boca.
+**Medición de control a los 15 minutos:**
+
+- **Menos de 70:** repetir el 15-15.
+- **70 a 84:** todavía no está recuperado. Tomar una colación con proteína y carbohidrato (o su comida, si está próxima) y volver a medir en 15 minutos. El evento sigue abierto.
+- **70 a 84 en 2 controles seguidos:** AIDA recomienda seguir midiendo cada 15 minutos hasta llegar a 85, estar acompañado de un familiar, y crea una alerta para el asesor en el panel.
+- **85 o más:** recuperado; se cierra el evento.
+- Si vuelve a bajar de 70 en cualquier control, se aplica de nuevo el 15-15.
+
+El umbral de recuperado (85 mg/dL) es distinto del umbral de inicio (70 mg/dL): si la hipoglucemia vino por medicamentos, la glucosa puede volver a bajar. El rango seguro para cerrar el evento es 85 mg/dL o más.
+
+**Urgencias de inmediato** si hay confusión, desmayo o convulsión, si la persona no puede tragar, o si la glucosa no sube de 70 después de repetir. Si no puede tragar o está inconsciente, no se le da nada por la boca. "Después de repetir" significa que la medición de control después del segundo 15-15 sigue por debajo de 70. Se cuentan todos los 15-15 del mismo evento, sean seguidos o no.
 
 - **Menos de 54 mg/dL:** hipoglucemia nivel 2, con un mensaje más firme ([ADA](https://diabetes.org/sites/default/files/2025-04/Severe-Hypoglycemia-Patient-2025-4-22-25.pdf)).
 - **Seguimiento:** AIDA abre un evento de hipoglucemia, pide la nueva medición a los 15 minutos y lo cierra cuando la lectura está en rango seguro.
+- **Síntomas de baja sin lectura:** AIDA pide que se mida de inmediato; si no puede medirse, aplica el 15-15. Con confusión, desmayo o convulsión, urgencias. El 15-15 sin lectura abre un evento de hipoglucemia, con sus avisos de seguimiento y su alerta.
 - **Riesgo mayor:** pacientes con insulina, sulfonilureas (glibenclamida, glipizida) o meglitinidas. El registro inicial pregunta por estos medicamentos, y AIDA refuerza la vigilancia cuando el paciente reduce carbohidratos.
 - La miel y el jugo que se desaconsejan en los protocolos alimentarios sí son tratamiento durante una hipoglucemia. AIDA debe distinguir ambos casos.
 
@@ -142,7 +159,7 @@ Las porciones se adaptan al apetito del paciente. Las cantidades del protocolo s
 La primera versión incluye dos notificaciones obligatorias: el recordatorio de medición en ayunas y el seguimiento de hipoglucemia.
 
 - **Medición en ayunas:** un recordatorio diario según la hora de despertar de cada paciente.
-- **Seguimiento de hipoglucemia:** a los 15 minutos de reportar una lectura menor de 70, AIDA pide la nueva medición. Repite el aviso mientras el evento siga abierto, incluso en horario de silencio.
+- **Seguimiento de hipoglucemia:** a los 15 minutos de reportar una lectura menor de 70, AIDA pide la nueva medición. Repite el aviso mientras el evento siga abierto, incluso en horario de silencio. El aviso se repite cada 15 minutos. Si el paciente no responde a 2 avisos (30 minutos), AIDA crea una alerta para el asesor en el panel y los avisos continúan. A la hora sin respuesta, el evento se cierra como "sin respuesta" y la alerta queda abierta.
 - **Límites:** zona horaria de Ciudad de México, silencio personal (ver Horarios y prioridad) y máximo 4 notificaciones al día (valor base para todos; el asesor puede aumentarlo por paciente según sus necesidades).
 
 * **Medición 2 horas después de comer (Fase 1):** cuando el paciente cuenta que comió, AIDA le avisa a las 2 horas, contadas desde el inicio de la comida, que es momento de medirse.

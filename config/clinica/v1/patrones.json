@@ -1,0 +1,60 @@
+{
+  "version": "v1",
+  "documento": "docs/v1/reglas-clinicas-v1.md",
+  "unidad": "mg/dL",
+  "lecturas_bajas_frecuentes": {
+    "min": 70,
+    "max": 79,
+    "incluye_extremos": true,
+    "minimo_lecturas": 3,
+    "ventana_dias": 7,
+    "grupo": "ayuno_al_despertar",
+    "sin_medicamentos": {
+      "DIAGNOSTICO": { "accion": "respuesta_70_79_fase_1" },
+      "FASE_1": { "accion": "ofrecer_fase_2", "exige_criterio_ayuno_avance": false, "exige_criterio_2h": false },
+      "FASE_2": { "accion": "recordar_porciones_carbohidratos" }
+    },
+    "con_medicamentos": {
+      "en_cualquier_fase": true,
+      "acciones": ["recomendar_consultar_medico_valorar_dosis", "registrar", "alerta_panel_asesor"]
+    },
+    "fuentes": [
+      { "seccion": "Fases y protocolos", "cita": "3 o más lecturas en ayuno de 70–79 mg/dL en 7 días." },
+      { "seccion": "Fases y protocolos", "cita": "Para el criterio de avance, las lecturas bajas frecuentes, la caída brusca y la tendencia en ayuno cuenta solo el ayuno al despertar." },
+      { "seccion": "Fases y protocolos", "cita": "en Fase 1, AIDA ofrece pasar a la Fase 2 (Protocolo 2), aunque todavía no cumpla el criterio de 2 horas." },
+      { "seccion": "Fases y protocolos", "cita": "En Fase 2, AIDA le recuerda verificar que esté cumpliendo con sus porciones de carbohidratos." },
+      { "seccion": "Fases y protocolos", "cita": "La oferta de Fase 2 no exige el criterio de ayuno para avanzar; basta con las lecturas bajas frecuentes." },
+      { "seccion": "Fases y protocolos", "cita": "En Diagnóstico no se ofrece la Fase 2; AIDA da la misma respuesta que en Fase 1 a una lectura de 70–79." },
+      { "seccion": "Fases y protocolos", "cita": "AIDA recomienda que consulte a su médico para valorar las dosis, lo registra y genera una alerta en el panel del asesor. Esto aplica en cualquier fase." }
+    ]
+  },
+  "caida_brusca": {
+    "promedio_previo_minimo": 130,
+    "promedio_ventana_dias": 7,
+    "promedio_minimo_lecturas": 3,
+    "lectura": { "min": 70, "max": 79, "incluye_extremos": true },
+    "solo_con_medicamentos": true,
+    "grupo": "ayuno_al_despertar",
+    "acciones": ["recomendar_consultar_medico_valorar_dosis", "registrar", "alerta_panel_asesor"],
+    "fuentes": [
+      { "seccion": "Fases y protocolos", "cita": "si el promedio en ayuno de los 7 días anteriores era de 130 mg/dL o más y aparece una lectura de 70–79, lo más probable es que el medicamento la esté bajando demasiado. AIDA recomienda consultar al médico para valorar la dosis, lo registra y genera una alerta en el panel del asesor." },
+      { "seccion": "Fases y protocolos", "cita": "La caída brusca aplica solo a pacientes que toman medicamentos, y el promedio requiere al menos 3 ayunos en esos 7 días." }
+    ]
+  },
+  "tendencia": {
+    "ventana_dias": 7,
+    "minimo_lecturas": 3,
+    "solo_si_arriba_de_meta": true,
+    "grupos": ["ayuno_al_despertar", "dos_horas"],
+    "mejora": "menor_que_promedio",
+    "acciones_si_mejora": ["reconocer_avance", "recordar_meta"],
+    "fuentes": [
+      { "seccion": "Rangos meta y respuesta a lecturas", "cita": "Una lectura arriba de la meta no se interpreta sola: AIDA la compara con el promedio de los 7 días anteriores del mismo tipo (ayuno con ayuno, 2 horas con 2 horas), si hay al menos 3 lecturas. Si mejoró, reconoce el avance y recuerda la meta." },
+      { "seccion": "Rangos meta y respuesta a lecturas", "cita": "Mejoró significa que la lectura es menor que ese promedio; si es igual, no cuenta como mejora." }
+    ]
+  },
+  "comparacion_semanal": {
+    "dias": 7,
+    "fuente": { "seccion": "Fases y protocolos", "cita": "En los mensajes al paciente, AIDA compara con la semana anterior (7 días) para mostrarle su avance." }
+  }
+}

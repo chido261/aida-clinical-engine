@@ -1,0 +1,132 @@
+{
+  "version": "v1",
+  "documento": "docs/v1/reglas-clinicas-v1.md",
+  "unidad": "mg/dL",
+  "inicio": {
+    "menor_que": 70,
+    "sintomas_leves": ["temblor", "sudor", "hambre", "nerviosismo", "mareo"],
+    "fuentes": [
+      { "seccion": "Hipoglucemia", "cita": "Toda lectura menor de 70 mg/dL activa el protocolo 15-15 de inmediato, con o sin síntomas leves (temblor, sudor, hambre, nerviosismo, mareo)." }
+    ]
+  },
+  "niveles": [
+    {
+      "id": "nivel_1",
+      "min": 54,
+      "max": 69,
+      "incluye_extremos": true,
+      "mensaje": "seguridad_hipo_nivel_1",
+      "fuentes": [
+        { "seccion": "Rangos meta y respuesta a lecturas", "cita": "| 54–69 mg/dL | Hipoglucemia nivel 1: 15-15 de inmediato (ver Hipoglucemia) |" }
+      ]
+    },
+    {
+      "id": "nivel_2",
+      "menor_que": 54,
+      "mensaje_mas_firme": true,
+      "mensaje": "seguridad_hipo_nivel_2",
+      "fuentes": [
+        { "seccion": "Rangos meta y respuesta a lecturas", "cita": "| Menos de 54 mg/dL | Hipoglucemia nivel 2: 15-15 de inmediato, con un mensaje más firme (ver Hipoglucemia) |" },
+        { "seccion": "Hipoglucemia", "cita": "hipoglucemia nivel 2, con un mensaje más firme" }
+      ]
+    }
+  ],
+  "regla_15_15": {
+    "carbohidrato_g": 15,
+    "opciones": [
+      "tabletas o gel de glucosa (según la etiqueta)",
+      "½ taza (120 ml) de jugo o refresco normal (no light)",
+      "1 cucharada de azúcar o miel"
+    ],
+    "esperar_minutos": 15,
+    "fuentes": [
+      { "seccion": "Hipoglucemia", "cita": "Tomar 15 g de carbohidrato de absorción rápida." },
+      { "seccion": "Hipoglucemia", "cita": "Opciones: tabletas o gel de glucosa (según la etiqueta), ½ taza (120 ml) de jugo o refresco normal (no light), o 1 cucharada de azúcar o miel" },
+      { "seccion": "Hipoglucemia", "cita": "Esperar 15 minutos y volver a medir." },
+      { "seccion": "Hipoglucemia", "cita": "Si sigue por debajo de 70, repetir" }
+    ]
+  },
+  "control": {
+    "a_los_minutos": 15,
+    "recuperado_desde": 85,
+    "tramos": [
+      { "id": "menor_70", "menor_que": 70, "acciones": ["repetir_15_15"], "evento": "abierto" },
+      { "id": "de_70_a_84", "min": 70, "max": 84, "acciones": ["colacion_proteina_carbohidrato_o_comida_proxima", "volver_a_medir_15_min"], "evento": "abierto" },
+      { "id": "recuperado", "desde": 85, "acciones": ["colacion_si_no_hay_comida_proxima"], "evento": "cerrar" }
+    ],
+    "dos_controles_seguidos_70_84": {
+      "acciones": ["medir_cada_15_min_hasta_85", "estar_acompanado_de_familiar", "alerta_panel_asesor"]
+    },
+    "fuentes": [
+      { "seccion": "Hipoglucemia", "cita": "Ya recuperado (85 o más), si no hay comida próxima, tomar una colación con proteína y carbohidrato." },
+      { "seccion": "Hipoglucemia", "cita": "todavía no está recuperado. Tomar una colación con proteína y carbohidrato (o su comida, si está próxima) y volver a medir en 15 minutos. El evento sigue abierto." },
+      { "seccion": "Hipoglucemia", "cita": "AIDA recomienda seguir midiendo cada 15 minutos hasta llegar a 85, estar acompañado de un familiar, y crea una alerta para el asesor en el panel." },
+      { "seccion": "Hipoglucemia", "cita": "recuperado; se cierra el evento." },
+      { "seccion": "Hipoglucemia", "cita": "Si vuelve a bajar de 70 en cualquier control, se aplica de nuevo el 15-15." },
+      { "seccion": "Hipoglucemia", "cita": "El umbral de recuperado (85 mg/dL) es distinto del umbral de inicio (70 mg/dL): si la hipoglucemia vino por medicamentos, la glucosa puede volver a bajar. El rango seguro para cerrar el evento es 85 mg/dL o más." }
+    ]
+  },
+  "urgencias": {
+    "criterios": ["confusion", "desmayo", "convulsion", "no_puede_tragar", "control_menor_70_tras_segundo_15_15"],
+    "nada_por_la_boca_si": ["no_puede_tragar", "inconsciente"],
+    "mensaje": "seguridad_urgencias_hipo",
+    "cuenta_todos_los_15_15_del_evento": true,
+    "fuentes": [
+      { "seccion": "Hipoglucemia", "cita": "si hay confusión, desmayo o convulsión, si la persona no puede tragar, o si la glucosa no sube de 70 después de repetir." },
+      { "seccion": "Hipoglucemia", "cita": "Si no puede tragar o está inconsciente, no se le da nada por la boca." },
+      { "seccion": "Hipoglucemia", "cita": "\"Después de repetir\" significa que la medición de control después del segundo 15-15 sigue por debajo de 70." },
+      { "seccion": "Hipoglucemia", "cita": "Se cuentan todos los 15-15 del mismo evento, sean seguidos o no." }
+    ]
+  },
+  "sintomas_sin_lectura": {
+    "acciones": ["pedir_medicion_inmediata"],
+    "si_no_puede_medirse": "aplicar_15_15",
+    "urgencias_si": ["confusion", "desmayo", "convulsion"],
+    "abre_evento": true,
+    "fuentes": [
+      { "seccion": "Hipoglucemia", "cita": "AIDA pide que se mida de inmediato; si no puede medirse, aplica el 15-15. Con confusión, desmayo o convulsión, urgencias." },
+      { "seccion": "Hipoglucemia", "cita": "El 15-15 sin lectura abre un evento de hipoglucemia, con sus avisos de seguimiento y su alerta." }
+    ]
+  },
+  "seguimiento": {
+    "abre_evento": true,
+    "primer_aviso_minutos": 15,
+    "repetir_cada_minutos": 15,
+    "incluso_en_silencio": true,
+    "cuenta_en_limite_diario": false,
+    "sin_respuesta": {
+      "avisos_para_alerta": 2,
+      "minutos_para_alerta": 30,
+      "avisos_continuan": true,
+      "cerrar_evento_a_los_minutos": 60,
+      "estado_cierre": "sin_respuesta",
+      "alerta_queda_abierta": true
+    },
+    "fuentes": [
+      { "seccion": "Hipoglucemia", "cita": "AIDA abre un evento de hipoglucemia, pide la nueva medición a los 15 minutos y lo cierra cuando la lectura está en rango seguro." },
+      { "seccion": "Notificaciones clínicas", "cita": "a los 15 minutos de reportar una lectura menor de 70, AIDA pide la nueva medición. Repite el aviso mientras el evento siga abierto, incluso en horario de silencio." },
+      { "seccion": "Notificaciones clínicas", "cita": "El aviso se repite cada 15 minutos. Si el paciente no responde a 2 avisos (30 minutos), AIDA crea una alerta para el asesor en el panel y los avisos continúan. A la hora sin respuesta, el evento se cierra como \"sin respuesta\" y la alerta queda abierta." },
+      { "seccion": "Notificaciones clínicas", "cita": "El seguimiento de hipoglucemia no cuenta en el límite." }
+    ]
+  },
+  "riesgo_mayor": {
+    "medicamentos": ["insulina", "sulfonilureas (glibenclamida, glipizida)", "meglitinidas"],
+    "pregunta_en_registro": true,
+    "refuerza_vigilancia_al_reducir_carbohidratos": true,
+    "accion_de_refuerzo": null,
+    "fuentes": [
+      { "seccion": "Hipoglucemia", "cita": "pacientes con insulina, sulfonilureas (glibenclamida, glipizida) o meglitinidas." },
+      { "seccion": "Hipoglucemia", "cita": "El registro inicial pregunta por estos medicamentos, y AIDA refuerza la vigilancia cuando el paciente reduce carbohidratos." }
+    ]
+  },
+  "miel_y_jugo_son_tratamiento": true,
+  "miel_y_jugo_fuente": {
+    "seccion": "Hipoglucemia",
+    "cita": "La miel y el jugo que se desaconsejan en los protocolos alimentarios sí son tratamiento durante una hipoglucemia. AIDA debe distinguir ambos casos."
+  },
+  "referencias": [
+    "https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html",
+    "https://diabetes.org/living-with-diabetes/hypoglycemia-low-blood-glucose/symptoms-treatment",
+    "https://diabetes.org/sites/default/files/2025-04/Severe-Hypoglycemia-Patient-2025-4-22-25.pdf"
+  ]
+}

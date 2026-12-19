@@ -1,0 +1,68 @@
+{
+  "version": "v1",
+  "documento": "docs/v1/reglas-clinicas-v1.md",
+  "unidad": "mg/dL",
+  "principio_fuente": {
+    "seccion": "Glucosa alta",
+    "cita": "Un valor alto por sí solo no es una urgencia. La urgencia la marcan los síntomas."
+  },
+  "valor_alto": {
+    "definicion": "arriba_de_meta_de_fase_para_el_momento",
+    "antes_de_dormir_desde": 160,
+    "fuentes": [
+      { "seccion": "Glucosa alta", "cita": "Valor alto significa una lectura por arriba de la meta de la fase para ese momento; antes de dormir, 160 mg/dL o más." }
+    ]
+  },
+  "sin_sintomas": {
+    "tono": "calma",
+    "acciones": ["agua_natural", "caminar_si_es_seguro", "revisar_ultima_comida", "volver_a_medir_segun_protocolo"],
+    "caminata_minutos": { "min": 10, "max": 15 },
+    "manda_tabla_por_momento": true,
+    "solo_agrega_a_tabla": ["volver_a_medir_segun_protocolo"],
+    "fuentes": [
+      { "seccion": "Glucosa alta", "cita": "AIDA responde con calma. Sugiere agua natural, caminar 10–15 minutos si es seguro, revisar la última comida y volver a medir según el protocolo." },
+      { "seccion": "Glucosa alta", "cita": "Si el valor alto no tiene síntomas, AIDA usa la respuesta de la tabla para ese momento (ver Rangos meta y respuesta a lecturas) y solo agrega volver a medir según el protocolo." }
+    ]
+  },
+  "sintomas_alarma": {
+    "sintomas": [
+      "somnolencia o confusión",
+      "sed extrema",
+      "orinar con mucha frecuencia",
+      "vómito",
+      "aliento con olor afrutado",
+      "respiración pesada",
+      "dolor en el pecho",
+      "falta de aire"
+    ],
+    "accion": "urgencias",
+    "aplica_sin_lectura": true,
+    "aplica_con_lectura_normal": true,
+    "mensaje": "seguridad_urgencias_glucosa_alta",
+    "fuentes": [
+      { "seccion": "Glucosa alta", "cita": "urgencias. Señales: somnolencia o confusión, sed extrema, orinar con mucha frecuencia, vómito, aliento con olor afrutado, respiración pesada, dolor en el pecho o falta de aire" },
+      { "seccion": "Glucosa alta", "cita": "Los síntomas de alarma sin lectura o con una lectura normal también son urgencias." },
+      { "seccion": "Rangos meta y respuesta a lecturas", "cita": "| Cualquier valor alto con síntomas de alarma | Urgencias (ver Glucosa alta) |" }
+    ]
+  },
+  "se_mantiene": {
+    "mayor_que": 240,
+    "minimo_lecturas": 2,
+    "separadas_mas_de_horas": 24,
+    "sin_lecturas_de_240_o_menos_entre_ellas": true,
+    "accion": "recomendar_comentar_con_medico",
+    "fuentes": [
+      { "seccion": "Glucosa alta", "cita": "AIDA recomienda comentarlo con su médico. Como referencia, si la glucosa supera 240 mg/dL por más de un día" },
+      { "seccion": "Glucosa alta", "cita": "Se considera que se mantiene cuando hay al menos 2 lecturas mayores de 240 mg/dL separadas por más de 24 horas, sin ninguna lectura de 240 mg/dL o menos entre ellas." }
+    ]
+  },
+  "nunca_dosis_correctivas": true,
+  "nunca_dosis_correctivas_fuente": {
+    "seccion": "Glucosa alta",
+    "cita": "AIDA nunca indica dosis correctivas de insulina ni de otros medicamentos."
+  },
+  "referencias": [
+    "https://diabetes.org/sites/default/files/2023-09/medical-alert-tear-out-card.pdf",
+    "https://medlineplus.gov/ency/patientinstructions/000079.htm"
+  ]
+}

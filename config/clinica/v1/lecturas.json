@@ -1,0 +1,90 @@
+{
+  "version": "v1",
+  "documento": "docs/v1/reglas-clinicas-v1.md",
+  "unidad": "mg/dL",
+  "momentos": [
+    { "id": "ayuno_al_despertar", "interpreta_con": "meta_ayuno", "cuenta_para_avance": true, "grupo_patrones": "ayuno_al_despertar" },
+    { "id": "dos_horas_despues_desayuno", "interpreta_con": "meta_2h", "cuenta_para_avance": true, "grupo_patrones": "dos_horas" },
+    { "id": "antes_de_comer", "interpreta_con": "meta_ayuno", "cuenta_para_avance": false, "grupo_patrones": null },
+    { "id": "dos_horas_despues_comida", "interpreta_con": "meta_2h", "cuenta_para_avance": true, "grupo_patrones": "dos_horas" },
+    { "id": "antes_de_cenar", "interpreta_con": "meta_ayuno", "cuenta_para_avance": false, "grupo_patrones": null },
+    { "id": "dos_horas_despues_cena", "interpreta_con": "meta_2h", "cuenta_para_avance": true, "grupo_patrones": "dos_horas" },
+    { "id": "antes_de_dormir", "interpreta_con": null, "cuenta_para_avance": false, "grupo_patrones": null }
+  ],
+  "momentos_fuentes": [
+    { "seccion": "Mediciones y listas de alimentos", "cita": "ayuno, 2 horas después del desayuno, antes de comer, 2 horas después de comer, antes de cenar y 2 horas después de cenar." },
+    { "seccion": "Mediciones y listas de alimentos", "cita": "Las mediciones antes de comer y antes de cenar se interpretan con la meta en ayuno." },
+    { "seccion": "Mediciones y listas de alimentos", "cita": "Los momentos de medición son los mismos en todas las fases." },
+    { "seccion": "Mediciones y listas de alimentos", "cita": "Las mediciones 2 horas después del desayuno y 2 horas después de cenar se interpretan con la meta de 2 horas después de comer y cuentan como mediciones de 2 horas para la tendencia y para el avance de fase." },
+    { "seccion": "Fases y protocolos", "cita": "Las lecturas antes de comer y antes de cenar se interpretan con la meta en ayuno, pero no cuentan para avanzar de fase." },
+    { "seccion": "Fases y protocolos", "cita": "Para el criterio de avance, las lecturas bajas frecuentes, la caída brusca y la tendencia en ayuno cuenta solo el ayuno al despertar." },
+    { "seccion": "Rangos meta y respuesta a lecturas", "cita": "La medición antes de dormir no se interpreta con rangos." }
+  ],
+  "dos_horas_desde": "inicio_de_la_comida",
+  "dos_horas_fuente": { "seccion": "Rangos meta y respuesta a lecturas", "cita": "2 horas después de comer, contadas desde el inicio de la comida." },
+  "plan_diario": {
+    "fases": ["DIAGNOSTICO", "FASE_1"],
+    "momentos": ["ayuno_al_despertar", "dos_horas_despues_desayuno", "antes_de_comer", "dos_horas_despues_comida", "antes_de_cenar", "dos_horas_despues_cena"],
+    "fuentes": [
+      { "seccion": "Mediciones y listas de alimentos", "cita": "La Fase 1 empieza con 6 mediciones al día" },
+      { "seccion": "Mediciones y listas de alimentos", "cita": "Diagnóstico usa el Protocolo 1 y sigue el mismo plan de 6 mediciones al día que la Fase 1; la Fase 2 no tiene un plan fijo de mediciones por ahora." }
+    ]
+  },
+  "antes_de_dormir": {
+    "dormir_menor_que": 160,
+    "caminata_minutos": 10,
+    "fuentes": [
+      { "seccion": "Rangos meta y respuesta a lecturas", "cita": "AIDA solo recomienda irse a dormir por debajo de 160 mg/dL y, si está arriba, sugiere un paseo de 10 minutos." },
+      { "seccion": "Rangos meta y respuesta a lecturas", "cita": "Una lectura de 160 mg/dL o más antes de dormir se considera arriba." }
+    ]
+  },
+  "respuestas": [
+    {
+      "id": "en_rango_baja",
+      "min": 70,
+      "max": 79,
+      "incluye_extremos": true,
+      "cuenta_en_rango_para_avance": true,
+      "acciones_si_toma_medicamentos": ["consultar_medico_pronto_valorar_dosis"],
+      "acciones_por_fase": {
+        "DIAGNOSTICO": ["aumentar_carbohidratos_plato"],
+        "FASE_1": ["aumentar_carbohidratos_plato"],
+        "FASE_2": ["verificar_porciones_carbohidratos"]
+      },
+      "fuentes": [
+        { "seccion": "Rangos meta y respuesta a lecturas", "cita": "| 70–79 mg/dL | En rango, pero baja: si toma medicamentos, advertir que conviene consultar pronto a su médico para valorar la dosis; en Fase 1, aumentar los carbohidratos del plato; en Fase 2, verificar que cumple con sus porciones de carbohidratos. Cuenta como lectura en rango para el avance de fase (ver lecturas bajas frecuentes) |" },
+        { "seccion": "Rangos meta y respuesta a lecturas", "cita": "En Diagnóstico, la respuesta a una lectura de 70–79 mg/dL es la misma que en Fase 1." }
+      ]
+    },
+    {
+      "id": "dentro_de_meta",
+      "acciones": ["reconocer_logro_mantener_patron"],
+      "fuentes": [
+        { "seccion": "Rangos meta y respuesta a lecturas", "cita": "| Dentro de la meta de la fase | Reconocer el logro y mantener el patrón |" }
+      ]
+    },
+    {
+      "id": "ayuno_arriba_de_meta",
+      "acciones": ["revisar_cena_sueno_estres", "sugerir_desayuno_proteina_grasa_vegetales"],
+      "fuentes": [
+        { "seccion": "Rangos meta y respuesta a lecturas", "cita": "| Ayuno por arriba de la meta | Revisar cena, sueño y estrés del día anterior. Sugerir un desayuno con proteína, grasa saludable y vegetales. |" }
+      ]
+    },
+    {
+      "id": "dos_horas_arriba_de_meta",
+      "caminata_minutos": { "min": 10, "max": 15 },
+      "acciones": ["preguntar_que_comio_revisar_plato", "sugerir_caminar_si_es_seguro", "tomar_agua"],
+      "fuentes": [
+        { "seccion": "Rangos meta y respuesta a lecturas", "cita": "| 2 h después de comer, por arriba de la meta | Preguntar qué comió y revisar el plato. Sugerir caminar 10–15 minutos si es seguro, y tomar agua. |" }
+      ]
+    },
+    {
+      "id": "momento_no_indicado",
+      "acciones": ["preguntar_momento_antes_de_interpretar"],
+      "fuentes": [
+        { "seccion": "Rangos meta y respuesta a lecturas", "cita": "| Momento no indicado | Preguntar si fue en ayuno o después de comer |" },
+        { "seccion": "Rangos meta y respuesta a lecturas", "cita": "Si no sabe en qué momento se tomó la lectura, pregunta antes de interpretarla." }
+      ]
+    }
+  ]
+}
