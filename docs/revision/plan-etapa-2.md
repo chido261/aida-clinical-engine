@@ -184,6 +184,14 @@ Para avanzar con medicamentos el motor recibe el porcentaje de reducción ya cal
 - **P7:** se agregó el caso sin lectura ("si el evento se abrió sin lectura, desde que se abrió").
 - **Paso 1, ya hecho (commit 26b3f28):** fechas.ts quedó con `diaMexico`, `numeroDiaMexico`, `enUltimosDias` (incluye hoy y excluye lecturas posteriores a "ahora") y `enDiasAnteriores` (excluye el día de la referencia), en lugar del `enVentana(..., {incluyeHoy})` del plan. En tipos.ts, `comprobarLectura` cubre el caso C22. EventoHipo y los tipos de decisión todavía no están en tipos.ts.
 - **Casos que dependían de una P, ya definidos por la decisión:** C6 (P6), C18 (P4: 70–79 antes de dormir también recibe la respuesta de 70–79), C20 (P5), A8 (P2: el 65 cuenta en contra), A11 (P3), H10 (P8) y H14 (P7). La tabla no se reescribió con la decisión aplicada; al implementar cada paso, el resultado esperado de estos casos debe seguir la decisión.
+- **Paso 2, tabla C aprobada por David el 19-dic-2026 (documento y lecturas.json en el commit 7b6c6a9):**
+  - C16: antes de comer o antes de cenar por arriba de la meta usa `antes_de_comida_arriba_de_meta` (agua_natural, caminar_si_es_seguro, revisar_ultima_comida, volver_a_medir_segun_protocolo), no las acciones de ayuno arriba de la meta.
+  - C18: antes de dormir por debajo de 160 lleva `recomendar_irse_a_dormir`; con 160 o más, `sugerir_paseo_antes_de_dormir` + `volver_a_medir_segun_protocolo`.
+  - C11, C12, C14, C17 y C23: las categorías arriba de la meta llevan además `volver_a_medir_segun_protocolo`.
+  - C21 pasa a decidir.ts (paso 6).
+  - Casos nuevos: C24 (75 sin momento, F1: `momento_no_indicado`) y C25 (75 en ayuno, F2, con medicamentos: `consultar_medico_pronto_valorar_dosis` + `verificar_porciones_carbohidratos`).
+  - La acción del 15-15 es `aplicar_15_15`.
+  - `cifras_permitidas` = el valor de la lectura y los límites de la meta aplicada.
 
 ---
 
