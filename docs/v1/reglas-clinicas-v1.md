@@ -29,11 +29,13 @@ La ruta oficial es Diagnóstico (7 días) → Fase 1 → Fase 2. Cada fase aplic
 
 **Meta diaria y criterio de avance son distintos.** La meta de la fase sirve para interpretar cada lectura. Para pasar de Fase 1 a Fase 2 se exigen niveles cercanos a los de una persona sana, evaluados en los últimos 14 días:
 
-- **Ayuno:** por debajo de 100 mg/dL en al menos 90% de los ayunos, con un mínimo de 10 ayunos registrados. Una lectura aislada de 70–79 no impide el avance.
-- **2 horas después de comer:** entre 100 y 140 mg/dL en al menos 90% de las mediciones. Las lecturas de 70 a 99 sin hipoglucemia también cuentan a favor. Los extremos 100 y 140 están incluidos. En la práctica cuentan a favor las lecturas de 70 a 140 y en contra las menores de 70 y las mayores de 140. Se necesitan al menos 10 mediciones de 2 horas en los últimos 14 días; con menos, este criterio no se evalúa.
+- **Ayuno:** por debajo de 100 mg/dL en al menos 90% de los ayunos, con un mínimo de 10 ayunos registrados. Una lectura aislada de 70–79 no impide el avance. Un ayuno menor de 70 cuenta en contra.
+- **2 horas después de comer:** entre 100 y 140 mg/dL en al menos 90% de las mediciones. Las lecturas de 70 a 99 sin hipoglucemia también cuentan a favor. Los extremos 100 y 140 están incluidos. En la práctica cuentan a favor las lecturas de 70 a 140 y en contra las menores de 70 y las mayores de 140. Se necesitan al menos 10 mediciones de 2 horas en los últimos 14 días; con menos, este criterio no se evalúa. Mientras no se evalúe, AIDA todavía no ofrece la Fase 2 por el criterio de avance (la oferta por lecturas bajas frecuentes no cambia).
 - **Medicamentos:** si los toma, reducción de al menos 50% confirmada por su médico.
 
 Para el criterio de avance, las lecturas bajas frecuentes, la caída brusca y la tendencia en ayuno cuenta solo el ayuno al despertar. Las lecturas antes de comer y antes de cenar se interpretan con la meta en ayuno, pero no cuentan para avanzar de fase.
+
+Los días se cuentan como días de calendario en hora de México (America/Mexico_City). "En 7 días" y "los últimos 14 días" incluyen el día de hoy; "los 7 días anteriores" (tendencia y caída brusca) no incluyen el día de la lectura.
 
 No se exige 100%, porque incluso una persona sin diabetes puede pasar de 140 después de comer o amanecer en 108 tras dormir mal. Al cumplirlo, AIDA ofrece el cambio y el paciente lo activa con un botón. En los mensajes al paciente, AIDA compara con la semana anterior (7 días) para mostrarle su avance.
 
@@ -60,9 +62,9 @@ Los momentos de medición son los mismos en todas las fases. Diagnóstico usa el
 
 ## Rangos meta y respuesta a lecturas
 
-AIDA interpreta cada lectura con la meta de la fase activa del paciente. Si no sabe en qué momento se tomó la lectura, pregunta antes de interpretarla.
+AIDA interpreta cada lectura con la meta de la fase activa del paciente. Si no sabe en qué momento se tomó la lectura, pregunta antes de interpretarla. Si la lectura es menor de 70 mg/dL, AIDA aplica el 15-15 de inmediato sin preguntar el momento; con 70 o más, pregunta el momento.
 
-Momentos de medición: ayuno (al despertar, antes de comer) y 2 horas después de comer, contadas desde el inicio de la comida. La medición antes de dormir no se interpreta con rangos. AIDA solo recomienda irse a dormir por debajo de 160 mg/dL y, si está arriba, sugiere un paseo de 10 minutos. Una lectura de 160 mg/dL o más antes de dormir se considera arriba.
+Momentos de medición: ayuno (al despertar, antes de comer) y 2 horas después de comer, contadas desde el inicio de la comida. La medición antes de dormir no se interpreta con rangos. AIDA solo recomienda irse a dormir por debajo de 160 mg/dL y, si está arriba, sugiere un paseo de 10 minutos. Una lectura de 160 mg/dL o más antes de dormir se considera arriba. Antes de dormir, una lectura menor de 70 activa el 15-15, y una de 70–79 recibe también la respuesta de 70–79 de la tabla, además de la regla de dormir por debajo de 160.
 
 | Lectura | Respuesta de AIDA |
 | --- | --- |
@@ -75,7 +77,7 @@ Momentos de medición: ayuno (al despertar, antes de comer) y 2 horas después d
 | Cualquier valor alto con síntomas de alarma | Urgencias (ver Glucosa alta) |
 | Momento no indicado | Preguntar si fue en ayuno o después de comer |
 
-En Diagnóstico, la respuesta a una lectura de 70–79 mg/dL es la misma que en Fase 1.
+En Diagnóstico, la respuesta a una lectura de 70–79 mg/dL es la misma que en Fase 1. Si el paciente toma medicamentos, a una lectura de 70–79 se le dan las dos respuestas: consultar a su médico y la acción de su fase.
 
 **Tendencia:** cada cuerpo avanza a su ritmo. Una lectura arriba de la meta no se interpreta sola: AIDA la compara con el promedio de los 7 días anteriores del mismo tipo (ayuno con ayuno, 2 horas con 2 horas), si hay al menos 3 lecturas. Si mejoró, reconoce el avance y recuerda la meta. Mejoró significa que la lectura es menor que ese promedio; si es igual, no cuenta como mejora. Por ejemplo, en Fase 2, 160 después de comer, cuando hace 7 días el promedio era 180, es una mejora.
 
@@ -101,7 +103,7 @@ Toda lectura menor de 70 mg/dL activa el protocolo 15-15 de inmediato, con o sin
 
 **Medición de control a los 15 minutos:**
 
-- **Menos de 70:** repetir el 15-15.
+- **Menos de 70:** repetir el 15-15. Si el control es menor de 54, se usa el mensaje más firme de la hipoglucemia nivel 2.
 - **70 a 84:** todavía no está recuperado. Tomar una colación con proteína y carbohidrato (o su comida, si está próxima) y volver a medir en 15 minutos. El evento sigue abierto.
 - **70 a 84 en 2 controles seguidos:** AIDA recomienda seguir midiendo cada 15 minutos hasta llegar a 85, estar acompañado de un familiar, y crea una alerta para el asesor en el panel.
 - **85 o más:** recuperado; se cierra el evento.
@@ -160,7 +162,7 @@ Las porciones se adaptan al apetito del paciente. Las cantidades del protocolo s
 La primera versión incluye dos notificaciones obligatorias: el recordatorio de medición en ayunas y el seguimiento de hipoglucemia.
 
 - **Medición en ayunas:** un recordatorio diario según la hora de despertar de cada paciente. Se envía a la hora exacta de despertar.
-- **Seguimiento de hipoglucemia:** a los 15 minutos de reportar una lectura menor de 70, AIDA pide la nueva medición. Repite el aviso mientras el evento siga abierto, incluso en horario de silencio. El aviso se repite cada 15 minutos. Si el paciente no responde a 2 avisos (30 minutos), AIDA crea una alerta para el asesor en el panel y los avisos continúan. A la hora sin respuesta, el evento se cierra como "sin respuesta" y la alerta queda abierta.
+- **Seguimiento de hipoglucemia:** a los 15 minutos de reportar una lectura menor de 70, AIDA pide la nueva medición. Repite el aviso mientras el evento siga abierto, incluso en horario de silencio. El aviso se repite cada 15 minutos. Si el paciente no responde a 2 avisos (30 minutos), AIDA crea una alerta para el asesor en el panel y los avisos continúan. A la hora sin respuesta, el evento se cierra como "sin respuesta" y la alerta queda abierta. El tiempo sin respuesta se cuenta desde la última lectura que el paciente reportó dentro del evento (si el evento se abrió sin lectura, desde que se abrió).
 - **Límites:** zona horaria de Ciudad de México, silencio personal (ver Horarios y prioridad) y máximo 4 notificaciones al día (valor base para todos; el asesor puede aumentarlo por paciente según sus necesidades).
 - **Sin desactivar:** en la versión 1 el paciente no puede desactivar las notificaciones; el asesor ajusta el límite diario por paciente desde el panel, para que la adherencia sea comparable entre pacientes.
 
