@@ -73,11 +73,36 @@ _Actualizar al cerrar cada etapa._
   `db:studio`, `prisma ...`): sin `PRISMA_ENV` usan `schema.prisma` (SQLite) y fallan
   con Postgres; con `PRISMA_ENV=production` van directo a producción. En la etapa 3
   `prisma.config.ts` pasa a un solo esquema Postgres que lee `.env.local`.
-- **Siguiente: etapa 1 (requiere aprobación de David).** Configuración clínica inicial
-  (`config/clinica/v1/*.json`), validación con zod, prueba de trazabilidad contra
-  `reglas-clinicas-v1.md`, `vitest` e informe de contradicciones de `docs/protocols/`.
-- **Decisiones pendientes de David:** enlace de reservación para "Agendar sesión con mi
-  asesor" (el botón queda oculto mientras no exista).
+- **Etapa 1 (cerrada, 19-dic-2026):**
+  - `config/clinica/v1/`: 10 archivos JSON (fases, lecturas, patrones, hipoglucemia,
+    glucosa-alta, fruta, plato, notificaciones, principios, medicamentos) con 139 citas.
+    Cada valor lleva `fuente {seccion, cita}`.
+  - `app/lib/v1/config/`: esquemas zod (`esquemas.ts`) y carga validada y congelada
+    (`cargar.ts`, `REGLAS_V1`).
+  - Pruebas (vitest, 94): trazabilidad de cada cita y cifra contra
+    `reglas-clinicas-v1.md`, cobertura de secciones y casos inválidos.
+  - Informe `docs/revision/contradicciones-protocolos-v1.md` (`82d3493`): 12
+    contradicciones (gana v1), 20 complementos para el catálogo y 14 puntos por decidir
+    (N1–N14).
+- **Siguiente: etapa 2 (requiere aprobación de David).** Motor de reglas en TypeScript
+  puro que lee `REGLAS_V1`: clasificación de cada lectura, criterio de avance separado
+  de la meta, lecturas bajas frecuentes, caída brusca, tendencia de 7 días e
+  hipoglucemia; con tabla de casos límite en pruebas.
+- **Pendientes:**
+  - Decisiones N1–N14 del informe de contradicciones (David, antes de la etapa 3,
+    catálogo de alimentos).
+  - Textos de seguridad en `docs/v1/voz-de-aida.md` (`seguridad_hipo_nivel_1`,
+    `seguridad_hipo_nivel_2`, `seguridad_urgencias_hipo`,
+    `seguridad_urgencias_glucosa_alta`, `seguridad_pedido_dosis`); cada variante la
+    aprueba David.
+  - Definir las marcas "refuerza la vigilancia" y "leguminosas solo si aplica"
+    (`criterio_leguminosas` sigue en `null` en `plato.json`).
+  - Enlace de reservación para "Agendar sesión con mi asesor" (decisión de David; el
+    botón queda oculto mientras no exista).
+  - Actualizar `next` (hoy 16.1.6) por la vulnerabilidad crítica.
+- **Pruebas en Windows:** correr `npm test` desde `C:\...` (unidad en mayúscula). Si la
+  terminal abre la ruta como `c:\...`, vitest carga dos copias y todas las suites
+  fallan con "Cannot read properties of undefined (reading 'config')".
 
 ## Comandos útiles
 ```bash
@@ -85,7 +110,7 @@ npm run dev        # servidor de desarrollo (http://localhost:3000)
 npm run build      # prisma generate + next build
 npm run lint       # ESLint
 npx tsc --noEmit   # revisión de tipos
-npm test           # pruebas (vitest; se agrega en la etapa 1)
+npm test           # pruebas (vitest)
 ```
 Base de datos (Prisma; **no usar en local hasta la etapa 3**, ver "Estado actual"):
 ```bash
