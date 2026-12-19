@@ -4,14 +4,24 @@ import lecturasJson from "@/config/clinica/v1/lecturas.json";
 import patronesJson from "@/config/clinica/v1/patrones.json";
 import hipoglucemiaJson from "@/config/clinica/v1/hipoglucemia.json";
 import glucosaAltaJson from "@/config/clinica/v1/glucosa-alta.json";
+import frutaJson from "@/config/clinica/v1/fruta.json";
+import platoJson from "@/config/clinica/v1/plato.json";
+import notificacionesJson from "@/config/clinica/v1/notificaciones.json";
+import principiosJson from "@/config/clinica/v1/principios.json";
+import medicamentosJson from "@/config/clinica/v1/medicamentos.json";
 import {
   REGLAS_V1,
   obtenerFase,
   validarFases,
+  validarFruta,
   validarGlucosaAlta,
   validarHipoglucemia,
   validarLecturas,
+  validarMedicamentos,
+  validarNotificaciones,
   validarPatrones,
+  validarPlato,
+  validarPrincipios,
 } from "./cargar";
 import { idsFase } from "./esquemas";
 
@@ -227,4 +237,72 @@ describe("cargar hipoglucemia.json y glucosa-alta.json", () => {
       /Configuración clínica inválida en config\/clinica\/v1\/glucosa-alta.json/,
     );
   });
+});
+
+describe("cargar fruta, plato, notificaciones, principios y medicamentos", () => {
+  type Obj = Record<string, Record<string, unknown>>;
+  const copia = (json: unknown) => structuredClone(json) as Obj;
+
+  it("acepta los archivos actuales y los congela", () => {
+    expect(() => validarFruta(copia(frutaJson))).not.toThrow();
+    expect(() => validarPlato(copia(platoJson))).not.toThrow();
+    expect(() => validarNotificaciones(copia(notificacionesJson))).not.toThrow();
+    expect(() => validarPrincipios(copia(principiosJson))).not.toThrow();
+    expect(() => validarMedicamentos(copia(medicamentosJson))).not.toThrow();
+    expect(Object.isFrozen(REGLAS_V1.fruta.ejemplos[0])).toBe(true);
+    expect(Object.isFrozen(REGLAS_V1.notificaciones.tipos[4])).toBe(true);
+    expect(Object.isFrozen(REGLAS_V1.principios.prioridad_respuesta)).toBe(true);
+  });
+
+  type Caso = [string, (d: Obj) => void];
+  const casos: Array<[string, unknown, (d: unknown) => unknown, string, Caso[]]> = [
+    ["fruta", frutaJson, validarFruta, "fruta.json", [
+      ["hora en formato AM/PM", (d) => { d.ventana.desde = "10:00 AM"; }],
+      ["ventana al revés", (d) => { d.ventana.hasta = "09:00"; }],
+      ["tropical de Fase 2 por encima del máximo diario", (d) => {
+        ((d.tropical.por_fase as Obj).FASE_2 as Record<string, unknown>).max_porciones_dia = 9;
+      }],
+      ["tropical recomendada en Fase 1", (d) => {
+        ((d.tropical.por_fase as Obj).FASE_1 as Record<string, unknown>).recomendada = true;
+      }],
+    ]],
+    ["plato", platoJson, validarPlato, "plato.json", [
+      ["plato que no suma 100%", (d) => {
+        ((d.por_fase.FASE_2 as unknown as Array<{ pct: number }>)[0]).pct += 1;
+      }],
+      ["regla de 'nunca empezar por' distinta del carbohidrato", (d) => {
+        d.construccion.nunca_empezar_por = "proteina";
+      }],
+      ["validación en una fase inexistente", (d) => { d.validacion_carbohidratos.fases = ["FASE_3"]; }],
+    ]],
+    ["notificaciones", notificacionesJson, validarNotificaciones, "notificaciones.json", [
+      ["el paciente puede desactivar", (d) => { (d as unknown as Record<string, unknown>).paciente_puede_desactivar = true; }],
+      ["prioridades fuera de orden", (d) => {
+        const tipos = d.tipos as unknown as Array<{ prioridad: number }>;
+        [tipos[0].prioridad, tipos[1].prioridad] = [tipos[1].prioridad, tipos[0].prioridad];
+      }],
+      ["otra zona horaria", (d) => { (d as unknown as Record<string, unknown>).zona_horaria = "UTC"; }],
+      ["hora de comer antes de las 12:00", (d) => {
+        (d.tipos as unknown as Array<Record<string, unknown>>)[3].hora = "11:00";
+      }],
+    ]],
+    ["principios", principiosJson, validarPrincipios, "principios.json", [
+      ["prioridad de respuesta en otro orden", (d) => {
+        (d as unknown as Record<string, unknown>).prioridad_respuesta = ["educacion", "seguridad"];
+      }],
+      ["permite diagnosticar", (d) => { d.alcance.no_diagnostica = false; }],
+    ]],
+    ["medicamentos", medicamentosJson, validarMedicamentos, "medicamentos.json", [
+      ["pedido de dosis sin mensaje de seguridad", (d) => { d.pide_cambiar_dosis.mensaje = "pedido_dosis"; }],
+      ["dudas que permiten indicar cambios", (d) => { d.dudas_dosis_protocolos.sin_indicar_cambios = false; }],
+    ]],
+  ];
+
+  for (const [nombre, json, validarArchivo, archivo, lista] of casos) {
+    it.each(lista)(`${nombre} rechaza: %s`, (_caso, romper) => {
+      const datos = copia(json);
+      romper(datos);
+      expect(() => validarArchivo(datos)).toThrow(`Configuración clínica inválida en config/clinica/v1/${archivo}`);
+    });
+  }
 });

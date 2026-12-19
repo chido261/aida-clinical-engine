@@ -1,0 +1,59 @@
+{
+  "version": "v1",
+  "documento": "docs/v1/reglas-clinicas-v1.md",
+  "unidad": "mg/dL",
+  "porciones_son_referencia": true,
+  "porciones_fuente": {
+    "seccion": "Porciones y plato",
+    "cita": "Las porciones se adaptan al apetito del paciente. Las cantidades del protocolo son una referencia, no una imposición."
+  },
+  "construccion": {
+    "orden": ["proteina", "grasa_saludable", "vegetales_sin_almidon", "leguminosas"],
+    "leguminosas_solo_si_aplica": true,
+    "criterio_leguminosas": null,
+    "nunca_empezar_por": "carbohidrato",
+    "fuentes": [
+      { "seccion": "Porciones y plato", "cita": "se arma desde la proteína, en este orden: proteína, grasa saludable, vegetales sin almidón y leguminosas solo si aplica. Nunca se empieza por el carbohidrato." }
+    ]
+  },
+  "por_fase": {
+    "DIAGNOSTICO": [
+      { "componente": "proteína y grasas saludables", "pct": 75 },
+      { "componente": "carbohidratos de baja carga glucémica", "pct": 25 }
+    ],
+    "FASE_1": [
+      { "componente": "proteína y grasas saludables", "pct": 75 },
+      { "componente": "carbohidratos de baja carga glucémica", "pct": 25 }
+    ],
+    "FASE_2": [
+      { "componente": "grasas saludables", "pct": 40 },
+      { "componente": "proteína", "pct": 25 },
+      { "componente": "carbohidratos saludables", "pct": 35 }
+    ]
+  },
+  "por_fase_fuentes": [
+    { "seccion": "Porciones y plato", "cita": "**Plato en Diagnóstico y Fase 1:** 75% proteína y grasas saludables, 25% carbohidratos de baja carga glucémica." },
+    { "seccion": "Porciones y plato", "cita": "**Plato en Fase 2:** 40% grasas saludables, 25% proteína, 35% carbohidratos saludables." }
+  ],
+  "si_sigue_con_hambre": {
+    "aumentar": ["proteina", "vegetales"],
+    "antes_que": "carbohidratos",
+    "fuente": { "seccion": "Porciones y plato", "cita": "aumentar proteína y vegetales antes que carbohidratos." }
+  },
+  "validacion_carbohidratos": {
+    "fases": ["FASE_2"],
+    "ejemplo_porcion": "1 tortilla",
+    "medir_a_las_horas": 2,
+    "tolerada_hasta": 140,
+    "incluye_max": true,
+    "si_no_tolerada": {
+      "marca": "no_tolerada_en_esa_cantidad",
+      "sugerir": "probar_porcion_menor_otro_dia",
+      "ejemplo": "media tortilla"
+    },
+    "fuentes": [
+      { "seccion": "Porciones y plato", "cita": "comer una porción de prueba (por ejemplo, 1 tortilla) y medir 2 horas después. Si queda en 140 mg/dL o menos, esa cantidad se considera tolerada." },
+      { "seccion": "Porciones y plato", "cita": "Si queda arriba de 140 mg/dL, se marca como no tolerada en esa cantidad y AIDA sugiere probar una porción menor otro día (por ejemplo, media tortilla)." }
+    ]
+  }
+}

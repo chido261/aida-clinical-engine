@@ -1,0 +1,56 @@
+{
+  "version": "v1",
+  "documento": "docs/v1/reglas-clinicas-v1.md",
+  "ventana": {
+    "desde": "10:00",
+    "hasta": "17:00",
+    "incluye_hasta": true,
+    "horas_minimas_despues_desayuno": 2,
+    "fuentes": [
+      { "seccion": "Fruta", "cita": "La fruta va entre las 10:00 AM y las 5:00 PM, y nunca antes de 2 horas después del desayuno." },
+      { "seccion": "Fruta", "cita": "La ventana incluye las 5:00 PM." }
+    ]
+  },
+  "desayunar_antes_de": "10:00",
+  "desayunar_antes_de_fuente": { "seccion": "Fruta", "cita": "La recomendación práctica es desayunar antes de las 10:00 AM." },
+  "ejemplos": [
+    { "desayuno": "06:00", "desde": "10:00", "hasta": "17:00" },
+    { "desayuno": "08:30", "desde": "10:30", "hasta": "17:00" },
+    { "desayuno": "10:00", "desde": "12:00", "hasta": "17:00" }
+  ],
+  "ejemplos_fuentes": [
+    { "seccion": "Fruta", "cita": "| 6:00 AM | 10:00 AM | 5:00 PM |" },
+    { "seccion": "Fruta", "cita": "| 8:30 AM | 10:30 AM | 5:00 PM |" },
+    { "seccion": "Fruta", "cita": "| 10:00 AM | 12:00 PM | 5:00 PM |" }
+  ],
+  "desayuno_tardio": {
+    "desde": "14:00",
+    "fruta_en_el_desayuno": true,
+    "ventana_aparte": false,
+    "cuenta_en_maximo_diario": true,
+    "fuentes": [
+      { "seccion": "Fruta", "cita": "puede incluir una porción normal de fruta. En ese caso la fruta va en el desayuno, no hay ventana aparte y esa porción cuenta en el máximo diario." }
+    ]
+  },
+  "porcion": {
+    "opciones": ["1 fruta entera", "1 taza picada"],
+    "fuentes": [
+      { "seccion": "Fruta", "cita": "1 fruta entera o 1 taza picada, máximo 2 a 3 porciones al día, según el protocolo." },
+      { "seccion": "Fruta", "cita": "Diagnóstico usa la misma porción que la Fase 1, y la Fase 2 también: 1 fruta entera o 1 taza picada." }
+    ]
+  },
+  "max_porciones_dia_por_protocolo": { "1": 2, "2": 3 },
+  "max_porciones_fuente": { "seccion": "Fruta", "cita": "Protocolo 1 (Diagnóstico y Fase 1), máximo 2 porciones al día; Protocolo 2 (Fase 2), máximo 3." },
+  "tropical": {
+    "frutas": ["mango", "papaya", "piña", "plátano", "sandía"],
+    "por_fase": {
+      "DIAGNOSTICO": { "recomendada": false },
+      "FASE_1": { "recomendada": false },
+      "FASE_2": { "recomendada": true, "max_porciones_dia": 1, "cuenta_en_maximo_diario": true }
+    },
+    "fuentes": [
+      { "seccion": "Fruta", "cita": "(mango, papaya, piña, plátano, sandía): no recomendada en Diagnóstico y Fase 1; en Fase 2, máximo 1 porción al día." },
+      { "seccion": "Fruta", "cita": "En Fase 2, la fruta tropical cuenta dentro del máximo de 3 porciones." }
+    ]
+  }
+}

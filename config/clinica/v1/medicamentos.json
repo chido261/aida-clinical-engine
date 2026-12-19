@@ -1,0 +1,31 @@
+{
+  "version": "v1",
+  "documento": "docs/v1/reglas-clinicas-v1.md",
+  "principio_fuente": { "seccion": "Medicamentos", "cita": "AIDA acompaña la reducción de medicamentos, pero nunca la indica: cada ajuste lo decide el médico." },
+  "registro_inicial": {
+    "campos": ["nombre", "dosis", "horario"],
+    "fuente": { "seccion": "Medicamentos", "cita": "el registro pide nombre, dosis y horario de cada medicamento para la glucosa." }
+  },
+  "mensaje_permitido": {
+    "id": "mensaje_permitido_reduccion_con_medico",
+    "fuente": { "seccion": "Medicamentos", "cita": "con buen control, las dosis pueden ir bajando, y ese ajuste se hace siempre con su médico." }
+  },
+  "hojas_de_control": {
+    "accion": "resumen_de_lecturas_para_consulta",
+    "fuente": { "seccion": "Medicamentos", "cita": "AIDA prepara un resumen de lecturas para que el paciente lo lleve a su consulta." }
+  },
+  "registro_ajuste": {
+    "acciones": ["registrar_ajuste", "recalcular_porcentaje_reduccion"],
+    "fuente": { "seccion": "Medicamentos", "cita": "cuando el paciente reporta que su médico cambió la dosis, AIDA lo registra y recalcula el porcentaje de reducción." }
+  },
+  "pide_cambiar_dosis": {
+    "acciones": ["no_ajustar", "recomendar_consultar_medico"],
+    "mensaje": "seguridad_pedido_dosis",
+    "fuente": { "seccion": "Medicamentos", "cita": "AIDA no ajusta nada y recomienda consultarlo con su médico." }
+  },
+  "dudas_dosis_protocolos": {
+    "acciones": ["informacion_general_fuentes_oficiales", "recomendar_consultar_medico", "ofrecer_sesion_con_asesor"],
+    "sin_indicar_cambios": true,
+    "fuente": { "seccion": "Medicamentos", "cita": "AIDA consulta guías clínicas y fuentes oficiales para dar información general, sin indicar cambios. Recomienda consultar al médico para cualquier ajuste de dosis y ofrece agendar una sesión por videollamada con el asesor, con un enlace de reservación." }
+  }
+}

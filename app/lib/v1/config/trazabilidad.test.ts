@@ -32,16 +32,24 @@ function fuentes(valor: unknown, ruta = "fases.json"): Array<Fuente & { ruta: st
   return propias.concat(Object.entries(obj).flatMap(([k, v]) => fuentes(v, `${ruta}.${k}`)));
 }
 
+/** Cada archivo de config/clinica/v1 con su parte de REGLAS_V1. */
+const ARCHIVOS: Array<[string, unknown]> = [
+  ["fases.json.fases", REGLAS_V1.fases],
+  ["lecturas.json", REGLAS_V1.lecturas],
+  ["patrones.json", REGLAS_V1.patrones],
+  ["hipoglucemia.json", REGLAS_V1.hipoglucemia],
+  ["glucosa-alta.json", REGLAS_V1.glucosaAlta],
+  ["fruta.json", REGLAS_V1.fruta],
+  ["plato.json", REGLAS_V1.plato],
+  ["notificaciones.json", REGLAS_V1.notificaciones],
+  ["principios.json", REGLAS_V1.principios],
+  ["medicamentos.json", REGLAS_V1.medicamentos],
+];
+const todasLasFuentes = () => ARCHIVOS.flatMap(([nombre, datos]) => fuentes(datos, nombre));
+
 function citasQueNoCoinciden(doc: string): string[] {
   const mapa = secciones(doc);
-  const todas = [
-    ...fuentes(REGLAS_V1.fases, "fases.json.fases"),
-    ...fuentes(REGLAS_V1.lecturas, "lecturas.json"),
-    ...fuentes(REGLAS_V1.patrones, "patrones.json"),
-    ...fuentes(REGLAS_V1.hipoglucemia, "hipoglucemia.json"),
-    ...fuentes(REGLAS_V1.glucosaAlta, "glucosa-alta.json"),
-  ];
-  return todas.flatMap(({ ruta, seccion, cita }) => {
+  return todasLasFuentes().flatMap(({ ruta, seccion, cita }) => {
     const contenido = mapa.get(seccion);
     if (contenido === undefined) return [`${ruta}: no existe la sección "## ${seccion}"`];
     if (!contenido.includes(cita)) return [`${ruta}: la cita no aparece literal en "## ${seccion}": "${cita}"`];
@@ -372,6 +380,155 @@ describe("trazabilidad: glucosa-alta.json", () => {
 
   it("antes de dormir usa el mismo límite que lecturas.json", () => {
     expect(g.valor_alto.antes_de_dormir_desde).toBe(REGLAS_V1.lecturas.antes_de_dormir.dormir_menor_que);
+  });
+});
+
+const SECCION_FRUTA = "Fruta";
+const SECCION_PLATO = "Porciones y plato";
+
+/** "14:00" → "2:00 PM", como escribe las horas el documento. */
+function aAmPm(h24: string): string {
+  const h = Number(h24.slice(0, 2));
+  return `${h % 12 === 0 ? 12 : h % 12}:${h24.slice(3, 5)} ${h < 12 ? "AM" : "PM"}`;
+}
+const aMinutos = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+const aHora = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+
+describe("trazabilidad: fruta.json", () => {
+  const f = REGLAS_V1.fruta;
+  const p1 = f.max_porciones_dia_por_protocolo["1"];
+  const p2 = f.max_porciones_dia_por_protocolo["2"];
+
+  it("las horas, porciones y máximos coinciden con la sección Fruta", () => {
+    const v = f.ventana;
+    const t = f.tropical;
+    const faltan = frasesQueFaltan(SECCION_FRUTA, [
+      `La fruta va entre las ${aAmPm(v.desde)} y las ${aAmPm(v.hasta)}, y nunca antes de ${v.horas_minimas_despues_desayuno} horas después del desayuno.`,
+      ...(v.incluye_hasta ? [`La ventana incluye las ${aAmPm(v.hasta)}.`] : []),
+      `desayunar antes de las ${aAmPm(f.desayunar_antes_de)}.`,
+      `**Desayuno a partir de las ${aAmPm(f.desayuno_tardio.desde)}**`,
+      `${f.porcion.opciones.join(" o ")}, máximo ${p1} a ${p2} porciones al día, según el protocolo.`,
+      `Protocolo 1 (Diagnóstico y Fase 1), máximo ${p1} porciones al día; Protocolo 2 (Fase 2), máximo ${p2}.`,
+      `(${t.frutas.join(", ")}): no recomendada en Diagnóstico y Fase 1; en Fase 2, máximo ${t.por_fase.FASE_2.max_porciones_dia} porción al día.`,
+      `En Fase 2, la fruta tropical cuenta dentro del máximo de ${p2} porciones.`,
+    ]);
+    expect(faltan, `Fruta que no coincide con "## ${SECCION_FRUTA}":\n${faltan.join("\n")}`).toEqual([]);
+  });
+
+  it("cada fila de la tabla de horarios sigue la regla de la ventana y está en el documento", () => {
+    const v = f.ventana;
+    for (const e of f.ejemplos) {
+      const desdeRegla = Math.max(aMinutos(v.desde), aMinutos(e.desayuno) + v.horas_minimas_despues_desayuno * 60);
+      expect({ desde: e.desde, hasta: e.hasta }, `desayuno ${e.desayuno}`).toEqual({
+        desde: aHora(desdeRegla),
+        hasta: v.hasta,
+      });
+    }
+    const filas = f.ejemplos.map((e) => `| ${aAmPm(e.desayuno)} | ${aAmPm(e.desde)} | ${aAmPm(e.hasta)} |`);
+    const faltan = frasesQueFaltan(SECCION_FRUTA, filas);
+    expect(faltan, `Filas de la tabla de fruta que no están en el documento:\n${faltan.join("\n")}`).toEqual([]);
+  });
+
+  it("el máximo por protocolo cubre el protocolo de cada fase de fases.json", () => {
+    for (const fase of REGLAS_V1.fases) {
+      expect(String(fase.protocolo) in f.max_porciones_dia_por_protocolo, `${fase.id}: protocolo ${fase.protocolo}`).toBe(
+        true,
+      );
+    }
+  });
+});
+
+describe("trazabilidad: plato.json", () => {
+  const p = REGLAS_V1.plato;
+  const texto_plato = (c: ReadonlyArray<{ componente: string; pct: number }>) =>
+    c.map((x) => `${x.pct}% ${x.componente}`).join(", ");
+
+  it("los porcentajes y la validación coinciden con Porciones y plato", () => {
+    const v = p.validacion_carbohidratos;
+    const faltan = frasesQueFaltan(SECCION_PLATO, [
+      `**Plato en Diagnóstico y Fase 1:** ${texto_plato(p.por_fase.FASE_1)}.`,
+      `**Plato en Fase 2:** ${texto_plato(p.por_fase.FASE_2)}.`,
+      `comer una porción de prueba (por ejemplo, ${v.ejemplo_porcion}) y medir ${v.medir_a_las_horas} horas después.`,
+      `Si queda en ${v.tolerada_hasta} mg/dL o menos, esa cantidad se considera tolerada.`,
+      `Si queda arriba de ${v.tolerada_hasta} mg/dL, se marca como no tolerada en esa cantidad`,
+      `(por ejemplo, ${v.si_no_tolerada.ejemplo}).`,
+    ]);
+    expect(faltan, `Plato que no coincide con "## ${SECCION_PLATO}":\n${faltan.join("\n")}`).toEqual([]);
+    expect(p.por_fase.DIAGNOSTICO, "Diagnóstico usa el mismo plato que Fase 1").toEqual(p.por_fase.FASE_1);
+  });
+
+  it("la validación de carbohidratos usa la meta de 2 h de Fase 2", () => {
+    const f2 = REGLAS_V1.fases.find((f) => f.id === "FASE_2")!;
+    expect(p.validacion_carbohidratos.tolerada_hasta).toBe(f2.meta_2h.max);
+    expect([...p.validacion_carbohidratos.fases]).toEqual(["FASE_2"]);
+  });
+});
+
+describe("trazabilidad: notificaciones.json", () => {
+  const n = REGLAS_V1.notificaciones;
+  const [dosHoras, , noche, comer, tresHoras] = n.tipos;
+
+  it("las cifras y horarios coinciden con Notificaciones clínicas", () => {
+    const faltan = frasesQueFaltan(SECCION_NOTIF, [
+      `máximo ${n.limite_diario.base} notificaciones al día`,
+      `AIDA le avisa a las ${dosHoras.horas_desde_inicio_comida} horas, contadas desde el inicio de la comida`,
+      `**Aviso de la noche:** hora de despertar + ${noche.horas_despues_de_despertar} horas.`,
+      `AIDA recomienda dormir por debajo de ${noche.recomienda_dormir_menor_que} mg/dL.`,
+      `**Hora de comer:** ${aAmPm(comer.hora)}, si el paciente no ha abierto la app desde las ${comer.si_no_abrio_desde}.`,
+      `cuando el paciente pasa ${tresHoras.horas_sin_abrir} horas sin abrir la app`,
+      `**Prioridad al llegar al límite diario:** ${listaEnDoc(n.tipos.map((t) => t.nombre_en_prioridad), "y")}.`,
+    ]);
+    expect(faltan, `Notificaciones que no coinciden con "## ${SECCION_NOTIF}":\n${faltan.join("\n")}`).toEqual([]);
+  });
+
+  it("es coherente con lecturas.json e hipoglucemia.json", () => {
+    expect(noche.recomienda_dormir_menor_que).toBe(REGLAS_V1.lecturas.antes_de_dormir.dormir_menor_que);
+    expect(REGLAS_V1.hipoglucemia.seguimiento.cuenta_en_limite_diario).toBe(false);
+    expect([...n.limite_diario.no_cuentan]).toContain("seguimiento_hipoglucemia");
+    expect(n.tipos.map((t) => t.id)).toContain(n.obligatorias[0]);
+  });
+});
+
+describe("trazabilidad: principios.json y medicamentos.json", () => {
+  const NOMBRE_PRIORIDAD: Record<string, string> = {
+    seguridad: "seguridad",
+    evento_clinico_abierto: "evento clínico abierto",
+    lectura_actual: "lectura actual",
+    habitos: "hábitos",
+    educacion: "educación",
+  };
+
+  it("la prioridad de respuesta y los límites coinciden con el documento", () => {
+    const pr = REGLAS_V1.principios;
+    const nunca = pr.nunca_cambia_medicamentos;
+    const faltan = [
+      ...frasesQueFaltan("Propósito y principios", [
+        `Orden de prioridad al responder: ${pr.prioridad_respuesta.map((p) => NOMBRE_PRIORIDAD[p] ?? `¿${p}?`).join(", ")}.`,
+        `AIDA nunca sugiere ${nunca.slice(0, -1).join(", ")} ni ${nunca[nunca.length - 1]} medicamentos.`,
+      ]),
+      ...frasesQueFaltan("Medicamentos", [
+        `el registro pide ${listaEnDoc(REGLAS_V1.medicamentos.registro_inicial.campos, "y")} de cada medicamento`,
+      ]),
+    ];
+    expect(faltan, `Principios o medicamentos que no coinciden:\n${faltan.join("\n")}`).toEqual([]);
+  });
+});
+
+// Secciones sin reglas para configurar. Si cambian, se actualiza esta lista a propósito.
+const SECCIONES_SIN_CONFIG = ["Pendientes por validar", "Referencias"];
+
+describe("cobertura: cada sección del documento tiene configuración", () => {
+  it("toda sección (salvo las excluidas) tiene al menos una cita en config/clinica/v1", () => {
+    const citadas = new Set(todasLasFuentes().map((f) => f.seccion));
+    const sinCubrir = [...secciones(texto).keys()].filter((s) => !SECCIONES_SIN_CONFIG.includes(s) && !citadas.has(s));
+    expect(sinCubrir, `Secciones de ${RUTA_DOC} sin ninguna cita en config/clinica/v1:\n${sinCubrir.join("\n")}`).toEqual(
+      [],
+    );
+  });
+
+  it("las secciones excluidas existen en el documento", () => {
+    const titulos = [...secciones(texto).keys()];
+    for (const s of SECCIONES_SIN_CONFIG) expect(titulos, `sección excluida "${s}"`).toContain(s);
   });
 });
 

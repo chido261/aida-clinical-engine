@@ -1,0 +1,92 @@
+{
+  "version": "v1",
+  "documento": "docs/v1/reglas-clinicas-v1.md",
+  "zona_horaria": "America/Mexico_City",
+  "zona_horaria_fuente": { "seccion": "Notificaciones clínicas", "cita": "zona horaria de Ciudad de México" },
+  "paciente_puede_desactivar": false,
+  "obligatorias": ["medicion_ayunas", "seguimiento_hipoglucemia"],
+  "reglas_fuentes": [
+    { "seccion": "Notificaciones clínicas", "cita": "La primera versión incluye dos notificaciones obligatorias: el recordatorio de medición en ayunas y el seguimiento de hipoglucemia." },
+    { "seccion": "Notificaciones clínicas", "cita": "en la versión 1 el paciente no puede desactivar las notificaciones; el asesor ajusta el límite diario por paciente desde el panel, para que la adherencia sea comparable entre pacientes." }
+  ],
+  "limite_diario": {
+    "base": 4,
+    "ampliable_por_asesor": true,
+    "no_cuentan": ["seguimiento_hipoglucemia"],
+    "fuentes": [
+      { "seccion": "Notificaciones clínicas", "cita": "máximo 4 notificaciones al día (valor base para todos; el asesor puede aumentarlo por paciente según sus necesidades)." },
+      { "seccion": "Notificaciones clínicas", "cita": "El seguimiento de hipoglucemia no cuenta en el límite." }
+    ]
+  },
+  "tipos": [
+    {
+      "id": "dos_horas_despues_comer",
+      "nombre_en_prioridad": "2 horas después de comer",
+      "prioridad": 1,
+      "horas_desde_inicio_comida": 2,
+      "disparo_por_fase": {
+        "DIAGNOSTICO": "paciente_cuenta_que_comio",
+        "FASE_1": "paciente_cuenta_que_comio",
+        "FASE_2": "solo_alimento_nuevo_pico_o_porcion_de_prueba"
+      },
+      "fuentes": [
+        { "seccion": "Notificaciones clínicas", "cita": "cuando el paciente cuenta que comió, AIDA le avisa a las 2 horas, contadas desde el inicio de la comida, que es momento de medirse. También aplica en Diagnóstico. En Fase 2, el aviso se manda solo cuando el paciente cuenta que comió un alimento nuevo, que causa pico o una porción de prueba de carbohidrato." }
+      ]
+    },
+    {
+      "id": "medicion_ayunas",
+      "nombre_en_prioridad": "despertar",
+      "prioridad": 2,
+      "minutos_despues_de_despertar": 0,
+      "fuentes": [
+        { "seccion": "Notificaciones clínicas", "cita": "un recordatorio diario según la hora de despertar de cada paciente. Se envía a la hora exacta de despertar." }
+      ]
+    },
+    {
+      "id": "noche",
+      "nombre_en_prioridad": "noche",
+      "prioridad": 3,
+      "horas_despues_de_despertar": 15,
+      "recomienda_dormir_menor_que": 160,
+      "inicia_silencio": true,
+      "fuentes": [
+        { "seccion": "Notificaciones clínicas", "cita": "hora de despertar + 15 horas." },
+        { "seccion": "Notificaciones clínicas", "cita": "AIDA recomienda dormir por debajo de 160 mg/dL. Es la misma notificación que el aviso de la noche (hora de despertar + 15 horas) y marca el inicio del silencio personal." }
+      ]
+    },
+    {
+      "id": "hora_de_comer",
+      "nombre_en_prioridad": "hora de comer",
+      "prioridad": 4,
+      "hora": "15:00",
+      "si_no_abrio_desde": "12:00",
+      "fuentes": [
+        { "seccion": "Notificaciones clínicas", "cita": "3:00 PM, si el paciente no ha abierto la app desde las 12:00." }
+      ]
+    },
+    {
+      "id": "tres_horas_sin_abrir",
+      "nombre_en_prioridad": "3 horas sin abrir",
+      "prioridad": 5,
+      "horas_sin_abrir": 3,
+      "fuera_de_silencio": true,
+      "puede_repetirse": true,
+      "proposito": "invitar_a_registrar_lectura_o_comida",
+      "fuentes": [
+        { "seccion": "Notificaciones clínicas", "cita": "aviso breve de acompañamiento cuando el paciente pasa 3 horas sin abrir la app, fuera del silencio, para invitarlo a registrar su lectura o su comida. Puede repetirse, siempre dentro del límite diario y con la prioridad más baja." }
+      ]
+    }
+  ],
+  "prioridad_fuentes": [
+    { "seccion": "Notificaciones clínicas", "cita": "2 horas después de comer, despertar, noche, hora de comer y 3 horas sin abrir." },
+    { "seccion": "Notificaciones clínicas", "cita": "\"Despertar\" es el recordatorio de medición en ayunas y \"noche\" es el aviso de la noche." }
+  ],
+  "silencio": {
+    "desde": "noche",
+    "hasta": "hora_de_despertar",
+    "fuente": { "seccion": "Notificaciones clínicas", "cita": "va desde el aviso de la noche hasta la hora de despertar de cada paciente." }
+  },
+  "seguimiento_hipoglucemia": { "ver": "hipoglucemia.json#seguimiento" },
+  "sin_costo_por_envio": true,
+  "sin_costo_fuente": { "seccion": "Notificaciones clínicas", "cita": "Las notificaciones no tienen costo por envío." }
+}

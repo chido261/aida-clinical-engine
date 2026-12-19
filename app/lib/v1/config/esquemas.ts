@@ -467,6 +467,250 @@ export const esquemaArchivoGlucosaAlta = z.strictObject({
   referencias,
 });
 
+// ---------------------------------------------------------------------------
+// fruta.json, plato.json y notificaciones.json (paso 5).
+
+/** Hora en formato de 24 horas, "HH:MM". */
+const hora = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "hora: formato HH:MM de 24 horas");
+export const minutosDelDia = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+const porFaseDe = <T extends z.ZodType>(e: T) => z.strictObject({ DIAGNOSTICO: e, FASE_1: e, FASE_2: e });
+
+export const esquemaArchivoFruta = z
+  .strictObject({
+    version: z.literal("v1"),
+    documento: z.literal("docs/v1/reglas-clinicas-v1.md"),
+    ventana: z.strictObject({
+      desde: hora,
+      hasta: hora,
+      incluye_hasta: z.boolean(),
+      horas_minimas_despues_desayuno: z.number().int().positive(),
+      fuentes,
+    }),
+    desayunar_antes_de: hora,
+    desayunar_antes_de_fuente: esquemaFuente,
+    ejemplos: z.array(z.strictObject({ desayuno: hora, desde: hora, hasta: hora })).min(1),
+    ejemplos_fuentes: fuentes,
+    desayuno_tardio: z.strictObject({
+      desde: hora,
+      fruta_en_el_desayuno: z.boolean(),
+      ventana_aparte: z.boolean(),
+      cuenta_en_maximo_diario: z.boolean(),
+      fuentes,
+    }),
+    porcion: z.strictObject({ opciones: textosLiterales, fuentes }),
+    max_porciones_dia_por_protocolo: z.strictObject({
+      "1": z.number().int().positive(),
+      "2": z.number().int().positive(),
+    }),
+    max_porciones_fuente: esquemaFuente,
+    tropical: z.strictObject({
+      frutas: textosLiterales,
+      por_fase: z.strictObject({
+        DIAGNOSTICO: z.strictObject({ recomendada: z.literal(false) }),
+        FASE_1: z.strictObject({ recomendada: z.literal(false) }),
+        FASE_2: z.strictObject({
+          recomendada: z.literal(true),
+          max_porciones_dia: z.number().int().positive(),
+          cuenta_en_maximo_diario: z.boolean(),
+        }),
+      }),
+      fuentes,
+    }),
+  })
+  .superRefine((f, ctx) => {
+    const v = f.ventana;
+    if (minutosDelDia(v.desde) >= minutosDelDia(v.hasta)) {
+      ctx.addIssue({ code: "custom", path: ["ventana"], message: "ventana: desde debe ser antes que hasta" });
+    }
+    if (f.tropical.por_fase.FASE_2.max_porciones_dia > f.max_porciones_dia_por_protocolo["2"]) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["tropical"],
+        message: "la fruta tropical de Fase 2 no puede superar el máximo diario del Protocolo 2",
+      });
+    }
+  });
+
+const componentePlato = z.strictObject({ componente: z.string().min(1), pct: porcentaje });
+const platoSuma100 = z
+  .array(componentePlato)
+  .min(2)
+  .refine((c) => c.reduce((s, x) => s + x.pct, 0) === 100, { message: "el plato debe sumar 100%" });
+
+export const esquemaArchivoPlato = z.strictObject({
+  version: z.literal("v1"),
+  documento: z.literal("docs/v1/reglas-clinicas-v1.md"),
+  unidad: z.literal("mg/dL"),
+  porciones_son_referencia: z.literal(true),
+  porciones_fuente: esquemaFuente,
+  construccion: z.strictObject({
+    orden: z.array(esquemaAccion).min(1),
+    leguminosas_solo_si_aplica: z.boolean(),
+    criterio_leguminosas: esquemaAccion.nullable(),
+    nunca_empezar_por: z.literal("carbohidrato"),
+    fuentes,
+  }),
+  por_fase: porFaseDe(platoSuma100),
+  por_fase_fuentes: fuentes,
+  si_sigue_con_hambre: z.strictObject({
+    aumentar: acciones,
+    antes_que: z.literal("carbohidratos"),
+    fuente: esquemaFuente,
+  }),
+  validacion_carbohidratos: z.strictObject({
+    fases: z.array(esquemaIdFase).min(1),
+    ejemplo_porcion: z.string().min(1),
+    medir_a_las_horas: z.number().int().positive(),
+    tolerada_hasta: mgDl,
+    incluye_max: z.boolean(),
+    si_no_tolerada: z.strictObject({
+      marca: z.literal("no_tolerada_en_esa_cantidad"),
+      sugerir: esquemaAccion,
+      ejemplo: z.string().min(1),
+    }),
+    fuentes,
+  }),
+});
+
+export const idsNotificacion = [
+  "dos_horas_despues_comer",
+  "medicion_ayunas",
+  "noche",
+  "hora_de_comer",
+  "tres_horas_sin_abrir",
+] as const;
+
+const tipoNotificacion = <I extends (typeof idsNotificacion)[number], S extends z.ZodRawShape>(id: I, extra: S) =>
+  z.strictObject({
+    id: z.literal(id),
+    nombre_en_prioridad: z.string().min(1),
+    prioridad: z.number().int().positive(),
+    ...extra,
+    fuentes,
+  });
+
+export const esquemaArchivoNotificaciones = z
+  .strictObject({
+    version: z.literal("v1"),
+    documento: z.literal("docs/v1/reglas-clinicas-v1.md"),
+    zona_horaria: z.literal("America/Mexico_City"),
+    zona_horaria_fuente: esquemaFuente,
+    paciente_puede_desactivar: z.literal(false),
+    obligatorias: z.tuple([z.literal("medicion_ayunas"), z.literal("seguimiento_hipoglucemia")]),
+    reglas_fuentes: fuentes,
+    limite_diario: z.strictObject({
+      base: z.number().int().positive(),
+      ampliable_por_asesor: z.boolean(),
+      no_cuentan: z.array(z.literal("seguimiento_hipoglucemia")).min(1),
+      fuentes,
+    }),
+    tipos: z.tuple([
+      tipoNotificacion("dos_horas_despues_comer", {
+        horas_desde_inicio_comida: z.number().int().positive(),
+        disparo_por_fase: porFaseDe(esquemaAccion),
+      }),
+      tipoNotificacion("medicion_ayunas", { minutos_despues_de_despertar: z.number().int().min(0) }),
+      tipoNotificacion("noche", {
+        horas_despues_de_despertar: z.number().int().positive(),
+        recomienda_dormir_menor_que: mgDl,
+        inicia_silencio: z.literal(true),
+      }),
+      tipoNotificacion("hora_de_comer", { hora, si_no_abrio_desde: hora }),
+      tipoNotificacion("tres_horas_sin_abrir", {
+        horas_sin_abrir: z.number().int().positive(),
+        fuera_de_silencio: z.literal(true),
+        puede_repetirse: z.boolean(),
+        proposito: esquemaAccion,
+      }),
+    ]),
+    prioridad_fuentes: fuentes,
+    silencio: z.strictObject({
+      desde: z.literal("noche"),
+      hasta: z.literal("hora_de_despertar"),
+      fuente: esquemaFuente,
+    }),
+    seguimiento_hipoglucemia: z.strictObject({ ver: z.literal("hipoglucemia.json#seguimiento") }),
+    sin_costo_por_envio: z.boolean(),
+    sin_costo_fuente: esquemaFuente,
+  })
+  .superRefine((n, ctx) => {
+    // Prioridades 1..5, sin repetir, en el orden en que están los tipos.
+    n.tipos.forEach((t, i) => {
+      if (t.prioridad !== i + 1) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["tipos", i, "prioridad"],
+          message: `${t.id}: se esperaba prioridad ${i + 1}`,
+        });
+      }
+    });
+    const comer = n.tipos[3];
+    if (minutosDelDia(comer.si_no_abrio_desde) >= minutosDelDia(comer.hora)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["tipos", 3],
+        message: "hora_de_comer: si_no_abrio_desde debe ser antes de la hora del aviso",
+      });
+    }
+  });
+
+// ---------------------------------------------------------------------------
+// principios.json y medicamentos.json.
+
+export const esquemaArchivoPrincipios = z.strictObject({
+  version: z.literal("v1"),
+  documento: z.literal("docs/v1/reglas-clinicas-v1.md"),
+  alcance: z.strictObject({
+    educativo: z.literal(true),
+    no_diagnostica: z.literal(true),
+    no_indica_dosis: z.literal(true),
+    no_sustituye_consulta: z.literal(true),
+    fuente: esquemaFuente,
+  }),
+  una_ficha_por_fase: z.literal(true),
+  una_ficha_por_fase_fuente: esquemaFuente,
+  nunca_cambia_medicamentos: z.tuple([
+    z.literal("iniciar"),
+    z.literal("suspender"),
+    z.literal("aumentar"),
+    z.literal("reducir"),
+  ]),
+  nunca_cambia_medicamentos_fuente: esquemaFuente,
+  prioridad_respuesta: z.tuple([
+    z.literal("seguridad"),
+    z.literal("evento_clinico_abierto"),
+    z.literal("lectura_actual"),
+    z.literal("habitos"),
+    z.literal("educacion"),
+  ]),
+  prioridad_respuesta_fuente: esquemaFuente,
+  tono: acciones,
+  tono_fuente: esquemaFuente,
+});
+
+export const esquemaArchivoMedicamentos = z.strictObject({
+  version: z.literal("v1"),
+  documento: z.literal("docs/v1/reglas-clinicas-v1.md"),
+  principio_fuente: esquemaFuente,
+  registro_inicial: z.strictObject({
+    campos: z.tuple([z.literal("nombre"), z.literal("dosis"), z.literal("horario")]),
+    fuente: esquemaFuente,
+  }),
+  mensaje_permitido: z.strictObject({ id: esquemaAccion, fuente: esquemaFuente }),
+  hojas_de_control: z.strictObject({ accion: esquemaAccion, fuente: esquemaFuente }),
+  registro_ajuste: z.strictObject({ acciones, fuente: esquemaFuente }),
+  pide_cambiar_dosis: z.strictObject({
+    acciones,
+    mensaje: esquemaMensajeSeguridad,
+    fuente: esquemaFuente,
+  }),
+  dudas_dosis_protocolos: z.strictObject({
+    acciones,
+    sin_indicar_cambios: z.literal(true),
+    fuente: esquemaFuente,
+  }),
+});
+
 export type Fuente = z.infer<typeof esquemaFuente>;
 export type IdFase = z.infer<typeof esquemaIdFase>;
 export type Fase = z.infer<typeof esquemaFase>;
@@ -476,3 +720,8 @@ export type ArchivoLecturas = z.infer<typeof esquemaArchivoLecturas>;
 export type ArchivoPatrones = z.infer<typeof esquemaArchivoPatrones>;
 export type ArchivoHipoglucemia = z.infer<typeof esquemaArchivoHipoglucemia>;
 export type ArchivoGlucosaAlta = z.infer<typeof esquemaArchivoGlucosaAlta>;
+export type ArchivoFruta = z.infer<typeof esquemaArchivoFruta>;
+export type ArchivoPlato = z.infer<typeof esquemaArchivoPlato>;
+export type ArchivoNotificaciones = z.infer<typeof esquemaArchivoNotificaciones>;
+export type ArchivoPrincipios = z.infer<typeof esquemaArchivoPrincipios>;
+export type ArchivoMedicamentos = z.infer<typeof esquemaArchivoMedicamentos>;

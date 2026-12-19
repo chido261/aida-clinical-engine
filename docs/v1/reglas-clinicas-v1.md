@@ -131,7 +131,7 @@ AIDA acompaña la reducción de medicamentos, pero nunca la indica: cada ajuste 
 
 ## Fruta
 
-La fruta va entre las 10:00 AM y las 5:00 PM, y nunca antes de 2 horas después del desayuno. La recomendación práctica es desayunar antes de las 10:00 AM.
+La fruta va entre las 10:00 AM y las 5:00 PM, y nunca antes de 2 horas después del desayuno. La recomendación práctica es desayunar antes de las 10:00 AM. La ventana incluye las 5:00 PM.
 
 | Hora del desayuno | Fruta desde | Fruta hasta |
 | --- | --- | --- |
@@ -139,10 +139,11 @@ La fruta va entre las 10:00 AM y las 5:00 PM, y nunca antes de 2 horas después 
 | 8:30 AM | 10:30 AM | 5:00 PM |
 | 10:00 AM | 12:00 PM | 5:00 PM |
 
-- **Desayuno a partir de las 2:00 PM**: puede incluir una porción normal de fruta.
+- **Desayuno a partir de las 2:00 PM**: puede incluir una porción normal de fruta. En ese caso la fruta va en el desayuno, no hay ventana aparte y esa porción cuenta en el máximo diario.
 - **Porción en Fase 1:** 1 fruta entera o 1 taza picada, máximo 2 a 3 porciones al día, según el protocolo.
+- **Máximo según el protocolo:** Protocolo 1 (Diagnóstico y Fase 1), máximo 2 porciones al día; Protocolo 2 (Fase 2), máximo 3. Diagnóstico usa la misma porción que la Fase 1, y la Fase 2 también: 1 fruta entera o 1 taza picada.
 
-* **Fruta tropical** (mango, papaya, piña, plátano, sandía): no recomendada en Diagnóstico y Fase 1; en Fase 2, máximo 1 porción al día.
+* **Fruta tropical** (mango, papaya, piña, plátano, sandía): no recomendada en Diagnóstico y Fase 1; en Fase 2, máximo 1 porción al día. En Fase 2, la fruta tropical cuenta dentro del máximo de 3 porciones.
 
 ## Porciones y plato
 
@@ -152,25 +153,27 @@ Las porciones se adaptan al apetito del paciente. Las cantidades del protocolo s
 - **Plato en Diagnóstico y Fase 1:** 75% proteína y grasas saludables, 25% carbohidratos de baja carga glucémica.
 - **Plato en Fase 2:** 40% grasas saludables, 25% proteína, 35% carbohidratos saludables.
 - **Si sigue con hambre:** aumentar proteína y vegetales antes que carbohidratos.
-- **Validación de carbohidratos en Fase 2:** comer una porción de prueba (por ejemplo, 1 tortilla) y medir 2 horas después. Si queda en 140 mg/dL o menos, esa cantidad se considera tolerada.
+- **Validación de carbohidratos en Fase 2:** comer una porción de prueba (por ejemplo, 1 tortilla) y medir 2 horas después. Si queda en 140 mg/dL o menos, esa cantidad se considera tolerada. Si queda arriba de 140 mg/dL, se marca como no tolerada en esa cantidad y AIDA sugiere probar una porción menor otro día (por ejemplo, media tortilla).
 
 ## Notificaciones clínicas
 
 La primera versión incluye dos notificaciones obligatorias: el recordatorio de medición en ayunas y el seguimiento de hipoglucemia.
 
-- **Medición en ayunas:** un recordatorio diario según la hora de despertar de cada paciente.
+- **Medición en ayunas:** un recordatorio diario según la hora de despertar de cada paciente. Se envía a la hora exacta de despertar.
 - **Seguimiento de hipoglucemia:** a los 15 minutos de reportar una lectura menor de 70, AIDA pide la nueva medición. Repite el aviso mientras el evento siga abierto, incluso en horario de silencio. El aviso se repite cada 15 minutos. Si el paciente no responde a 2 avisos (30 minutos), AIDA crea una alerta para el asesor en el panel y los avisos continúan. A la hora sin respuesta, el evento se cierra como "sin respuesta" y la alerta queda abierta.
 - **Límites:** zona horaria de Ciudad de México, silencio personal (ver Horarios y prioridad) y máximo 4 notificaciones al día (valor base para todos; el asesor puede aumentarlo por paciente según sus necesidades).
+- **Sin desactivar:** en la versión 1 el paciente no puede desactivar las notificaciones; el asesor ajusta el límite diario por paciente desde el panel, para que la adherencia sea comparable entre pacientes.
 
-* **Medición 2 horas después de comer (Fase 1):** cuando el paciente cuenta que comió, AIDA le avisa a las 2 horas, contadas desde el inicio de la comida, que es momento de medirse.
-* **Cierre de la noche:** la hora se calcula según la hora de despertar de cada paciente. AIDA recomienda dormir por debajo de 160 mg/dL.
+* **Medición 2 horas después de comer (Fase 1):** cuando el paciente cuenta que comió, AIDA le avisa a las 2 horas, contadas desde el inicio de la comida, que es momento de medirse. También aplica en Diagnóstico. En Fase 2, el aviso se manda solo cuando el paciente cuenta que comió un alimento nuevo, que causa pico o una porción de prueba de carbohidrato.
+* **Cierre de la noche:** la hora se calcula según la hora de despertar de cada paciente. AIDA recomienda dormir por debajo de 160 mg/dL. Es la misma notificación que el aviso de la noche (hora de despertar + 15 horas) y marca el inicio del silencio personal.
 
 **Horarios y prioridad**
 
 - **Silencio personal:** va desde el aviso de la noche hasta la hora de despertar de cada paciente.
 - **Aviso de la noche:** hora de despertar + 15 horas.
 - **Hora de comer:** 3:00 PM, si el paciente no ha abierto la app desde las 12:00.
-- **Prioridad al llegar al límite diario:** 2 horas después de comer, despertar, noche, hora de comer y 3 horas sin abrir. El seguimiento de hipoglucemia no cuenta en el límite.
+- **3 horas sin abrir:** aviso breve de acompañamiento cuando el paciente pasa 3 horas sin abrir la app, fuera del silencio, para invitarlo a registrar su lectura o su comida. Puede repetirse, siempre dentro del límite diario y con la prioridad más baja.
+- **Prioridad al llegar al límite diario:** 2 horas después de comer, despertar, noche, hora de comer y 3 horas sin abrir. El seguimiento de hipoglucemia no cuenta en el límite. "Despertar" es el recordatorio de medición en ayunas y "noche" es el aviso de la noche.
 - **Las notificaciones no tienen costo por envío.**
 
 ## Pendientes por validar
