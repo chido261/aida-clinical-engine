@@ -33,9 +33,12 @@
   "antes_de_dormir": {
     "dormir_menor_que": 160,
     "caminata_minutos": 10,
+    "acciones_debajo": ["recomendar_irse_a_dormir"],
+    "acciones_arriba": ["sugerir_paseo_antes_de_dormir", "volver_a_medir_segun_protocolo"],
     "fuentes": [
       { "seccion": "Rangos meta y respuesta a lecturas", "cita": "AIDA solo recomienda irse a dormir por debajo de 160 mg/dL y, si está arriba, sugiere un paseo de 10 minutos." },
-      { "seccion": "Rangos meta y respuesta a lecturas", "cita": "Una lectura de 160 mg/dL o más antes de dormir se considera arriba." }
+      { "seccion": "Rangos meta y respuesta a lecturas", "cita": "Una lectura de 160 mg/dL o más antes de dormir se considera arriba." },
+      { "seccion": "Rangos meta y respuesta a lecturas", "cita": "Antes de dormir, una lectura de 160 mg/dL o más también lleva volver a medir según el protocolo, porque es valor alto." }
     ]
   },
   "respuestas": [
@@ -76,6 +79,13 @@
       "acciones": ["preguntar_que_comio_revisar_plato", "sugerir_caminar_si_es_seguro", "tomar_agua"],
       "fuentes": [
         { "seccion": "Rangos meta y respuesta a lecturas", "cita": "| 2 h después de comer, por arriba de la meta | Preguntar qué comió y revisar el plato. Sugerir caminar 10–15 minutos si es seguro, y tomar agua. |" }
+      ]
+    },
+    {
+      "id": "antes_de_comida_arriba_de_meta",
+      "acciones": ["agua_natural", "caminar_si_es_seguro", "revisar_ultima_comida", "volver_a_medir_segun_protocolo"],
+      "fuentes": [
+        { "seccion": "Rangos meta y respuesta a lecturas", "cita": "Antes de comer o antes de cenar, una lectura por arriba de la meta en ayuno no recibe la respuesta de ayuno por arriba de la meta, sino la de valor alto sin síntomas: agua natural, caminar 10–15 minutos si es seguro, revisar la última comida y volver a medir según el protocolo." }
       ]
     },
     {

@@ -64,7 +64,7 @@ Los momentos de medición son los mismos en todas las fases. Diagnóstico usa el
 
 AIDA interpreta cada lectura con la meta de la fase activa del paciente. Si no sabe en qué momento se tomó la lectura, pregunta antes de interpretarla. Si la lectura es menor de 70 mg/dL, AIDA aplica el 15-15 de inmediato sin preguntar el momento; con 70 o más, pregunta el momento.
 
-Momentos de medición: ayuno (al despertar, antes de comer) y 2 horas después de comer, contadas desde el inicio de la comida. La medición antes de dormir no se interpreta con rangos. AIDA solo recomienda irse a dormir por debajo de 160 mg/dL y, si está arriba, sugiere un paseo de 10 minutos. Una lectura de 160 mg/dL o más antes de dormir se considera arriba. Antes de dormir, una lectura menor de 70 activa el 15-15, y una de 70–79 recibe también la respuesta de 70–79 de la tabla, además de la regla de dormir por debajo de 160.
+Momentos de medición: ayuno (al despertar, antes de comer) y 2 horas después de comer, contadas desde el inicio de la comida. La medición antes de dormir no se interpreta con rangos. AIDA solo recomienda irse a dormir por debajo de 160 mg/dL y, si está arriba, sugiere un paseo de 10 minutos. Una lectura de 160 mg/dL o más antes de dormir se considera arriba. Antes de dormir, una lectura menor de 70 activa el 15-15, y una de 70–79 recibe también la respuesta de 70–79 de la tabla, además de la regla de dormir por debajo de 160. Antes de dormir, una lectura de 160 mg/dL o más también lleva volver a medir según el protocolo, porque es valor alto.
 
 | Lectura | Respuesta de AIDA |
 | --- | --- |
@@ -78,6 +78,8 @@ Momentos de medición: ayuno (al despertar, antes de comer) y 2 horas después d
 | Momento no indicado | Preguntar si fue en ayuno o después de comer |
 
 En Diagnóstico, la respuesta a una lectura de 70–79 mg/dL es la misma que en Fase 1. Si el paciente toma medicamentos, a una lectura de 70–79 se le dan las dos respuestas: consultar a su médico y la acción de su fase.
+
+Antes de comer o antes de cenar, una lectura por arriba de la meta en ayuno no recibe la respuesta de ayuno por arriba de la meta, sino la de valor alto sin síntomas: agua natural, caminar 10–15 minutos si es seguro, revisar la última comida y volver a medir según el protocolo.
 
 **Tendencia:** cada cuerpo avanza a su ritmo. Una lectura arriba de la meta no se interpreta sola: AIDA la compara con el promedio de los 7 días anteriores del mismo tipo (ayuno con ayuno, 2 horas con 2 horas), si hay al menos 3 lecturas. Si mejoró, reconoce el avance y recuerda la meta. Mejoró significa que la lectura es menor que ese promedio; si es igual, no cuenta como mejora. Por ejemplo, en Fase 2, 160 después de comer, cuando hace 7 días el promedio era 180, es una mejora.
 

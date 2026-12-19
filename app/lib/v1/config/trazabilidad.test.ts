@@ -381,6 +381,29 @@ describe("trazabilidad: glucosa-alta.json", () => {
   it("antes de dormir usa el mismo límite que lecturas.json", () => {
     expect(g.valor_alto.antes_de_dormir_desde).toBe(REGLAS_V1.lecturas.antes_de_dormir.dormir_menor_que);
   });
+
+  it("antes de comer o de cenar arriba de la meta usa las acciones de glucosa alta sin síntomas", () => {
+    const r = REGLAS_V1.lecturas.respuestas.find((x) => x.id === "antes_de_comida_arriba_de_meta");
+    expect(r, "falta la respuesta antes_de_comida_arriba_de_meta").toBeDefined();
+    expect([...(r?.acciones ?? [])]).toEqual([...g.sin_sintomas.acciones]);
+    const c = g.sin_sintomas.caminata_minutos;
+    const faltan = frasesQueFaltan("Rangos meta y respuesta a lecturas", [
+      `sino la de valor alto sin síntomas: agua natural, caminar ${c.min}–${c.max} minutos si es seguro, revisar la última comida y volver a medir según el protocolo.`,
+    ]);
+    expect(faltan).toEqual([]);
+  });
+
+  it("antes de dormir arriba agrega volver a medir, como glucosa alta sin síntomas", () => {
+    const d = REGLAS_V1.lecturas.antes_de_dormir;
+    for (const a of g.sin_sintomas.solo_agrega_a_tabla) {
+      expect(d.acciones_arriba, `${a} debe estar en antes_de_dormir.acciones_arriba`).toContain(a);
+      expect(d.acciones_debajo, `${a} no va con una lectura por debajo de ${d.dormir_menor_que}`).not.toContain(a);
+    }
+    const faltan = frasesQueFaltan("Rangos meta y respuesta a lecturas", [
+      `Antes de dormir, una lectura de ${d.dormir_menor_que} mg/dL o más también lleva volver a medir según el protocolo, porque es valor alto.`,
+    ]);
+    expect(faltan).toEqual([]);
+  });
 });
 
 const SECCION_FRUTA = "Fruta";

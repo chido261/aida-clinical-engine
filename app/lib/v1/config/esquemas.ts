@@ -191,6 +191,7 @@ const esquemaRespuesta = z.discriminatedUnion("id", [
     acciones,
     fuentes,
   }),
+  z.strictObject({ id: z.literal("antes_de_comida_arriba_de_meta"), acciones, fuentes }),
   z.strictObject({ id: z.literal("momento_no_indicado"), acciones, fuentes }),
 ]);
 export const idsRespuesta = [
@@ -198,6 +199,7 @@ export const idsRespuesta = [
   "dentro_de_meta",
   "ayuno_arriba_de_meta",
   "dos_horas_arriba_de_meta",
+  "antes_de_comida_arriba_de_meta",
   "momento_no_indicado",
 ] as const;
 
@@ -218,6 +220,8 @@ export const esquemaArchivoLecturas = z
     antes_de_dormir: z.strictObject({
       dormir_menor_que: mgDl,
       caminata_minutos: minutos,
+      acciones_debajo: acciones,
+      acciones_arriba: acciones,
       fuentes,
     }),
     respuestas: z.array(esquemaRespuesta).length(idsRespuesta.length),
