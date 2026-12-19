@@ -192,6 +192,7 @@ Para avanzar con medicamentos el motor recibe el porcentaje de reducción ya cal
   - Casos nuevos: C24 (75 sin momento, F1: `momento_no_indicado`) y C25 (75 en ayuno, F2, con medicamentos: `consultar_medico_pronto_valorar_dosis` + `verificar_porciones_carbohidratos`).
   - La acción del 15-15 es `aplicar_15_15`.
   - `cifras_permitidas` = el valor de la lectura y los límites de la meta aplicada.
+  - En hipoglucemia, `cifras_permitidas` = la lectura, el umbral de inicio (70) y el umbral de recuperado (85), tomados de hipoglucemia.json; no se usan 54 ni 69 (decisión de David, 19-dic-2026).
 
 ---
 
