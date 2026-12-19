@@ -32,6 +32,8 @@ La ruta oficial es Diagnóstico (7 días) → Fase 1 → Fase 2. Cada fase aplic
 - **2 horas después de comer:** entre 100 y 140 mg/dL en al menos 90% de las mediciones. Las lecturas de 70 a 99 sin hipoglucemia también cuentan a favor.
 - **Medicamentos:** si los toma, reducción de al menos 50% confirmada por su médico.
 
+Para el criterio de avance, las lecturas bajas frecuentes, la caída brusca y la tendencia en ayuno cuenta solo el ayuno al despertar. Las lecturas antes de comer y antes de cenar se interpretan con la meta en ayuno, pero no cuentan para avanzar de fase.
+
 No se exige 100%, porque incluso una persona sin diabetes puede pasar de 140 después de comer o amanecer en 108 tras dormir mal. Al cumplirlo, AIDA ofrece el cambio y el paciente lo activa con un botón. En los mensajes al paciente, AIDA compara con la semana anterior (7 días) para mostrarle su avance.
 
 **Lecturas bajas frecuentes:** 3 o más lecturas en ayuno de 70–79 mg/dL en 7 días.
