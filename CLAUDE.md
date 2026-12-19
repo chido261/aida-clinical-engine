@@ -25,6 +25,7 @@ y se avisa a David antes de usar ese contenido.
 
 ## Reglas de trabajo
 - Responder en español, claro y breve.
+- Fechas siempre en hora de México (America/Mexico_City).
 - Trabajar paso a paso: un archivo o función a la vez, con prueba antes de avanzar.
 - No empezar una etapa nueva sin la aprobación de David.
 - Nunca mostrar valores de los archivos `.env*`.
@@ -60,14 +61,21 @@ Plan detallado: `docs/v1/plan-aida-v1.md` y el plan técnico aprobado el 18-dic-
 ## Estado actual
 _Actualizar al cerrar cada etapa._
 
-- **Etapa 0 (en curso):**
-  - Hecho: hotfix que elimina `/api/dev/*` en `main` (`2faca22`) y verifica 404 en
-    producción; rama `v1` creada con `docs/v1/` (`32b0815`).
-  - Pendiente: configurar con David la rama `preview` de Neon y las variables de Vercel
-    con alcance Preview (no hacerlo sin él).
-- **Siguiente: etapa 1.** Configuración clínica inicial (`config/clinica/v1/*.json`),
-  validación con zod, prueba de trazabilidad contra `reglas-clinicas-v1.md`, `vitest` e
-  informe de contradicciones de `docs/protocols/`.
+- **Etapa 0 (cerrada, 18-dic-2026):**
+  - Hotfix que elimina `/api/dev/*` en `main` (`2faca22`); 404 verificado en producción.
+  - Rama `v1` creada con `docs/v1/` (`32b0815`) y este `CLAUDE.md`.
+  - Neon: rama `preview` (copia de production, sin expiración). Vercel: `DATABASE_URL`
+    de Preview apunta a esa rama; Production y Development siguen en producción.
+  - Local: `.env.local` usa la rama `preview` con `APP_MODE=cloud` (la app aplica
+    licencias y prueba como en la nube). La credencial de producción en `.env` está
+    comentada.
+- **No correr comandos de Prisma en local hasta la etapa 3** (`db:migrate`, `db:push`,
+  `db:studio`, `prisma ...`): sin `PRISMA_ENV` usan `schema.prisma` (SQLite) y fallan
+  con Postgres; con `PRISMA_ENV=production` van directo a producción. En la etapa 3
+  `prisma.config.ts` pasa a un solo esquema Postgres que lee `.env.local`.
+- **Siguiente: etapa 1 (requiere aprobación de David).** Configuración clínica inicial
+  (`config/clinica/v1/*.json`), validación con zod, prueba de trazabilidad contra
+  `reglas-clinicas-v1.md`, `vitest` e informe de contradicciones de `docs/protocols/`.
 - **Decisiones pendientes de David:** enlace de reservación para "Agendar sesión con mi
   asesor" (el botón queda oculto mientras no exista).
 
@@ -79,7 +87,7 @@ npm run lint       # ESLint
 npx tsc --noEmit   # revisión de tipos
 npm test           # pruebas (vitest; se agrega en la etapa 1)
 ```
-Base de datos (Prisma):
+Base de datos (Prisma; **no usar en local hasta la etapa 3**, ver "Estado actual"):
 ```bash
 npm run db:generate   # generar el cliente
 npm run db:studio     # ver datos (solo contra la base de desarrollo o preview)
