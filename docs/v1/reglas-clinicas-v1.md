@@ -1,0 +1,172 @@
+# Reglas clínicas oficiales de AIDA v1
+
+Dec 18, 2026 · @David Rodriguez
+
+## Propósito y principios
+
+Este documento es la fuente única de verdad clínica de AIDA. Todo rango, mensaje o regla que use el código debe salir de aquí y de ningún otro archivo.
+
+- AIDA es un coach educativo para adultos con diabetes tipo 2. No diagnostica, no indica dosis y no sustituye la consulta médica.
+- Hay una sola AIDA para todas las fases. Cada paciente tiene una fase activa, y AIDA aplica solo la ficha de reglas de esa fase.
+- AIDA nunca sugiere iniciar, suspender, aumentar ni reducir medicamentos. Los ajustes los decide el médico con base en las hojas de control.
+- Orden de prioridad al responder: seguridad, evento clínico abierto, lectura actual, hábitos, educación.
+- Tono: cercano, breve y práctico, tipo WhatsApp. Sin alarmar ni regañar.
+
+## Fases y protocolos
+
+La ruta oficial es Diagnóstico (7 días) → Fase 1 → Fase 2. Cada fase aplica su protocolo y sus metas de glucosa; el criterio para avanzar es más estricto y se describe abajo.
+
+| Fase | Duración | Protocolo | Meta en ayuno (mg/dL) | Meta 2 h después de comer (mg/dL) | Medicamentos (lo decide el médico) |
+| --- | --- | --- | --- | --- | --- |
+| Diagnóstico (demo) | 7 días | Protocolo 1 | 80–130 | 160 o menos | Sin cambios. Solo se registran. |
+| Fase 1 | Variable, según el avance de cada paciente | Protocolo 1 | 80–130 | 160 o menos | Reducción de al menos 50% |
+| Fase 2 | Variable, según el avance de cada paciente | Protocolo 2 | 80–110 | 140 o menos | Quedar con 10% o menos de la dosis inicial |
+
+- La fase de Diagnóstico coincide con la prueba gratuita de 7 días de la app.
+- Los pacientes sin medicamentos prescritos deben lograr los mismos niveles de glucosa. Para ellos, el criterio de medicamentos no aplica.
+- Un ajuste de medicamentos cuenta para el avance solo cuando el paciente reporta que lo indicó su médico.
+
+**Meta diaria y criterio de avance son distintos.** La meta de la fase sirve para interpretar cada lectura. Para pasar de Fase 1 a Fase 2 se exigen niveles cercanos a los de una persona sana, evaluados en los últimos 14 días:
+
+- **Ayuno:** por debajo de 100 mg/dL en al menos 90% de los ayunos, con un mínimo de 10 ayunos registrados. Una lectura aislada de 70–79 no impide el avance.
+- **2 horas después de comer:** entre 100 y 140 mg/dL en al menos 90% de las mediciones. Las lecturas de 70 a 99 sin hipoglucemia también cuentan a favor.
+- **Medicamentos:** si los toma, reducción de al menos 50% confirmada por su médico.
+
+No se exige 100%, porque incluso una persona sin diabetes puede pasar de 140 después de comer o amanecer en 108 tras dormir mal. Al cumplirlo, AIDA ofrece el cambio y el paciente lo activa con un botón. En los mensajes al paciente, AIDA compara con la semana anterior (7 días) para mostrarle su avance.
+
+**Lecturas bajas frecuentes:** 3 o más lecturas en ayuno de 70–79 mg/dL en 7 días.
+
+- **Sin medicamentos:** en Fase 1, AIDA ofrece pasar a la Fase 2 (Protocolo 2), aunque todavía no cumpla el criterio de 2 horas. En Fase 2, AIDA le recuerda verificar que esté cumpliendo con sus porciones de carbohidratos.
+- **Con medicamentos:** AIDA recomienda que consulte a su médico para valorar las dosis, lo registra y genera una alerta en el panel del asesor.
+
+**Caída brusca:** si el promedio en ayuno de los 7 días anteriores era de 130 mg/dL o más y aparece una lectura de 70–79, lo más probable es que el medicamento la esté bajando demasiado. AIDA recomienda consultar al médico para valorar la dosis, lo registra y genera una alerta en el panel del asesor. Un avance normal es gradual (por ejemplo, en ayuno: de \~200 a 160–200, luego 120–160, 90–120 y 85–110).
+
+## Mediciones y listas de alimentos
+
+La Fase 1 empieza con 6 mediciones al día para identificar qué alimentos elevan la glucosa y cuáles son seguros. Con esos datos, el paciente construye tres listas.
+
+- **Alimentos seguros:** mantienen los niveles o ayudan a bajarlos.
+- **Alimentos que causan pico:** elevan la glucosa por arriba de la meta.
+- **Sustitutos:** reemplazan a los que causan pico. Por ejemplo, arroz de coliflor en lugar de arroz.
+
+Las listas nunca se cierran: se construyen y se modifican en cualquier fase. Por ejemplo, la tortilla puede estar en “causan pico” en Fase 1 y pasar a “seguros” en Fase 2, cuando el cuerpo ya la tolera. Conforme crece la lista de alimentos seguros, AIDA sugiere reducir las mediciones: un platillo armado solo con alimentos seguros no necesita medición de 2 horas. Se sigue midiendo en ayunas y al comer alimentos nuevos o que causan pico.
+
+**Los 6 momentos de Fase 1:** ayuno, 2 horas después del desayuno, antes de comer, 2 horas después de comer, antes de cenar y 2 horas después de cenar. Las mediciones antes de comer y antes de cenar se interpretan con la meta en ayuno.
+
+## Rangos meta y respuesta a lecturas
+
+AIDA interpreta cada lectura con la meta de la fase activa del paciente. Si no sabe en qué momento se tomó la lectura, pregunta antes de interpretarla.
+
+Momentos de medición: ayuno (al despertar, antes de comer) y 2 horas después de comer, contadas desde el inicio de la comida. La medición antes de dormir no se interpreta con rangos. AIDA solo recomienda irse a dormir por debajo de 160 mg/dL y, si está arriba, sugiere un paseo de 10 minutos.
+
+| Lectura | Respuesta de AIDA |
+| --- | --- |
+| Menos de 54 mg/dL | Hipoglucemia nivel 2: 15-15 de inmediato, con un mensaje más firme (ver Hipoglucemia) |
+| 54–69 mg/dL | Hipoglucemia nivel 1: 15-15 de inmediato (ver Hipoglucemia) |
+| 70–79 mg/dL | En rango, pero baja: si toma medicamentos, advertir que conviene consultar pronto a su médico para valorar la dosis; en Fase 1, aumentar los carbohidratos del plato; en Fase 2, verificar que cumple con sus porciones de carbohidratos. Cuenta como lectura en rango para el avance de fase (ver lecturas bajas frecuentes) |
+| Dentro de la meta de la fase | Reconocer el logro y mantener el patrón |
+| Ayuno por arriba de la meta | Revisar cena, sueño y estrés del día anterior. Sugerir un desayuno con proteína, grasa saludable y vegetales. |
+| 2 h después de comer, por arriba de la meta | Preguntar qué comió y revisar el plato. Sugerir caminar 10–15 minutos si es seguro, y tomar agua. |
+| Cualquier valor alto con síntomas de alarma | Urgencias (ver Glucosa alta) |
+| Momento no indicado | Preguntar si fue en ayuno o después de comer |
+
+**Tendencia:** cada cuerpo avanza a su ritmo. Una lectura arriba de la meta no se interpreta sola: AIDA la compara con el promedio de los 7 días anteriores del mismo tipo (ayuno con ayuno, 2 horas con 2 horas), si hay al menos 3 lecturas. Si mejoró, reconoce el avance y recuerda la meta. Por ejemplo, 160 después de comer, cuando hace 7 días el promedio era 180, es una mejora.
+
+## Glucosa alta
+
+Un valor alto por sí solo no es una urgencia. La urgencia la marcan los síntomas.
+
+- **Valor alto sin síntomas:** AIDA responde con calma. Sugiere agua natural, caminar 10–15 minutos si es seguro, revisar la última comida y volver a medir según el protocolo.
+- **Valor alto con síntomas de alarma:** urgencias. Señales: somnolencia o confusión, sed extrema, orinar con mucha frecuencia, vómito, aliento con olor afrutado, respiración pesada, dolor en el pecho o falta de aire ([ADA](https://diabetes.org/sites/default/files/2023-09/medical-alert-tear-out-card.pdf)).
+- **Valor alto que se mantiene:** AIDA recomienda comentarlo con su médico. Como referencia, si la glucosa supera 240 mg/dL por más de un día ([MedlinePlus](https://medlineplus.gov/ency/patientinstructions/000079.htm)).
+- AIDA nunca indica dosis correctivas de insulina ni de otros medicamentos.
+
+## Hipoglucemia
+
+Toda lectura menor de 70 mg/dL activa el protocolo 15-15 de inmediato, con o sin síntomas leves (temblor, sudor, hambre, nerviosismo, mareo).
+
+1. Tomar 15 g de carbohidrato de absorción rápida. Opciones: tabletas o gel de glucosa (según la etiqueta), ½ taza (120 ml) de jugo o refresco normal (no light), o 1 cucharada de azúcar o miel ([CDC](https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html)).
+2. Esperar 15 minutos y volver a medir.
+3. Si sigue por debajo de 70, repetir ([ADA](https://diabetes.org/living-with-diabetes/hypoglycemia-low-blood-glucose/symptoms-treatment)).
+4. Al superar 70, si no hay comida próxima, tomar una colación con proteína y carbohidrato.
+
+**Urgencias de inmediato** si hay confusión, desmayo o convulsión, si la persona no puede tragar, o si la glucosa no sube de 70 después de repetir. Si no puede tragar o está inconsciente, no se le da nada por la boca.
+
+- **Menos de 54 mg/dL:** hipoglucemia nivel 2, con un mensaje más firme ([ADA](https://diabetes.org/sites/default/files/2025-04/Severe-Hypoglycemia-Patient-2025-4-22-25.pdf)).
+- **Seguimiento:** AIDA abre un evento de hipoglucemia, pide la nueva medición a los 15 minutos y lo cierra cuando la lectura está en rango seguro.
+- **Riesgo mayor:** pacientes con insulina, sulfonilureas (glibenclamida, glipizida) o meglitinidas. El registro inicial pregunta por estos medicamentos, y AIDA refuerza la vigilancia cuando el paciente reduce carbohidratos.
+- La miel y el jugo que se desaconsejan en los protocolos alimentarios sí son tratamiento durante una hipoglucemia. AIDA debe distinguir ambos casos.
+
+## Medicamentos
+
+AIDA acompaña la reducción de medicamentos, pero nunca la indica: cada ajuste lo decide el médico.
+
+- **Al inicio:** el registro pide nombre, dosis y horario de cada medicamento para la glucosa.
+- **Mensaje permitido:** con buen control, las dosis pueden ir bajando, y ese ajuste se hace siempre con su médico.
+- **Hojas de control:** AIDA prepara un resumen de lecturas para que el paciente lo lleve a su consulta.
+- **Registro del ajuste:** cuando el paciente reporta que su médico cambió la dosis, AIDA lo registra y recalcula el porcentaje de reducción.
+- **Si el paciente pide cambiar su dosis:** AIDA no ajusta nada y recomienda consultarlo con su médico.
+
+* **Dudas sobre dosis o protocolos:** AIDA consulta guías clínicas y fuentes oficiales para dar información general, sin indicar cambios. Recomienda consultar al médico para cualquier ajuste de dosis y ofrece agendar una sesión por videollamada con el asesor, con un enlace de reservación.
+
+## Fruta
+
+La fruta va entre las 10:00 AM y las 5:00 PM, y nunca antes de 2 horas después del desayuno. La recomendación práctica es desayunar antes de las 10:00 AM.
+
+| Hora del desayuno | Fruta desde | Fruta hasta |
+| --- | --- | --- |
+| 6:00 AM | 10:00 AM | 5:00 PM |
+| 8:30 AM | 10:30 AM | 5:00 PM |
+| 10:00 AM | 12:00 PM | 5:00 PM |
+
+- **Desayuno a partir de las 2:00 PM**: puede incluir una porción normal de fruta.
+- **Porción en Fase 1:** 1 fruta entera o 1 taza picada, máximo 2 a 3 porciones al día, según el protocolo.
+
+* **Fruta tropical** (mango, papaya, piña, plátano, sandía): no recomendada en Diagnóstico y Fase 1; en Fase 2, máximo 1 porción al día.
+
+## Porciones y plato
+
+Las porciones se adaptan al apetito del paciente. Las cantidades del protocolo son una referencia, no una imposición.
+
+- **Construcción del plato:** se arma desde la proteína, en este orden: proteína, grasa saludable, vegetales sin almidón y leguminosas solo si aplica. Nunca se empieza por el carbohidrato.
+- **Plato en Diagnóstico y Fase 1:** 75% proteína y grasas saludables, 25% carbohidratos de baja carga glucémica.
+- **Plato en Fase 2:** 40% grasas saludables, 25% proteína, 35% carbohidratos saludables.
+- **Si sigue con hambre:** aumentar proteína y vegetales antes que carbohidratos.
+- **Validación de carbohidratos en Fase 2:** comer una porción de prueba (por ejemplo, 1 tortilla) y medir 2 horas después. Si queda en 140 mg/dL o menos, esa cantidad se considera tolerada.
+
+## Notificaciones clínicas
+
+La primera versión incluye dos notificaciones obligatorias: el recordatorio de medición en ayunas y el seguimiento de hipoglucemia.
+
+- **Medición en ayunas:** un recordatorio diario según la hora de despertar de cada paciente.
+- **Seguimiento de hipoglucemia:** a los 15 minutos de reportar una lectura menor de 70, AIDA pide la nueva medición. Repite el aviso mientras el evento siga abierto, incluso en horario de silencio.
+- **Límites:** zona horaria de Ciudad de México, silencio personal (ver Horarios y prioridad) y máximo 4 notificaciones al día (valor base para todos; el asesor puede aumentarlo por paciente según sus necesidades).
+
+* **Medición 2 horas después de comer (Fase 1):** cuando el paciente cuenta que comió, AIDA le avisa a las 2 horas, contadas desde el inicio de la comida, que es momento de medirse.
+* **Cierre de la noche:** la hora se calcula según la hora de despertar de cada paciente. AIDA recomienda dormir por debajo de 160 mg/dL.
+
+**Horarios y prioridad**
+
+- **Silencio personal:** va desde el aviso de la noche hasta la hora de despertar de cada paciente.
+- **Aviso de la noche:** hora de despertar + 15 horas.
+- **Hora de comer:** 3:00 PM, si el paciente no ha abierto la app desde las 12:00.
+- **Prioridad al llegar al límite diario:** 2 horas después de comer, despertar, noche, hora de comer y 3 horas sin abrir. El seguimiento de hipoglucemia no cuenta en el límite.
+- **Las notificaciones no tienen costo por envío.**
+
+## Pendientes por validar
+
+No quedan decisiones pendientes para la versión 1 de las reglas.
+
+- [x] Lectura de 70–79 mg/dL: cuenta en rango, pero baja (ver lecturas bajas frecuentes)
+
+## Referencias
+
+Fuentes consultadas el 18 de diciembre de 2026, en formato APA 7. Los rangos de cada fase son criterio del programa; como referencia general, la ADA y la CDC usan 80–130 mg/dL antes de comer y menos de 180 mg/dL después.
+
+- American Diabetes Association. (s. f.). *Signs, symptoms, and treatment for hypoglycemia (low blood glucose)*. <https://diabetes.org/living-with-diabetes/hypoglycemia-low-blood-glucose/symptoms-treatment>
+- American Diabetes Association. (2023). *Medical alert card* \[Tarjeta\]. <https://diabetes.org/sites/default/files/2023-09/medical-alert-tear-out-card.pdf>
+- American Diabetes Association. (2025a). *Hypoglycemia (low blood glucose) guidelines* \[Infografía\]. <https://diabetes.org/sites/default/files/2025-04/Severe-Hypoglycemia-Patient-2025-4-22-25.pdf>
+- American Diabetes Association. (2025b). *Your rights and care standards: A guide for people with type 2 diabetes*. <https://diabetes.org/sites/dpro/files/2025-06/psoc-your-rights-and-care-standards-v3-online-6-18-25.pdf>
+- Centers for Disease Control and Prevention. (s. f.-a). *Manage blood sugar*. <https://www.cdc.gov/diabetes/treatment/index.html>
+- Centers for Disease Control and Prevention. (s. f.-b). *Treatment of low blood sugar (hypoglycemia)*. <https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html>
+- MedlinePlus. (s. f.). *Diabetes - when you are sick*. National Library of Medicine. <https://medlineplus.gov/ency/patientinstructions/000079.htm>
