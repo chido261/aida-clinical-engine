@@ -1,0 +1,113 @@
+{
+  "version": "v1",
+  "documento": "docs/v1/reglas-clinicas-v1.md",
+  "unidad": "mg/dL",
+  "fases": [
+    {
+      "id": "DIAGNOSTICO",
+      "nombre": "Diagnóstico (demo)",
+      "orden": 0,
+      "duracion_dias": 7,
+      "protocolo": 1,
+      "meta_ayuno": {
+        "min": 80,
+        "max": 130,
+        "incluye_extremos": true,
+        "fuente": { "seccion": "Fases y protocolos", "cita": "Las metas en ayuno incluyen ambos extremos: 80 y 130 en Diagnóstico y Fase 1; 80 y 110 en Fase 2." }
+      },
+      "meta_2h": { "max": 160, "incluye_max": true },
+      "medicamentos": {
+        "criterio": "solo_registro",
+        "fuente": { "seccion": "Fases y protocolos", "cita": "Sin cambios. Solo se registran." }
+      },
+      "avance": null,
+      "fuente": { "seccion": "Fases y protocolos", "cita": "| Diagnóstico (demo) | 7 días | Protocolo 1 | 80–130 | 160 o menos | Sin cambios. Solo se registran. |" }
+    },
+    {
+      "id": "FASE_1",
+      "nombre": "Fase 1",
+      "orden": 1,
+      "duracion_dias": null,
+      "duracion_fuente": { "seccion": "Fases y protocolos", "cita": "Variable, según el avance de cada paciente" },
+      "protocolo": 1,
+      "meta_ayuno": {
+        "min": 80,
+        "max": 130,
+        "incluye_extremos": true,
+        "fuente": { "seccion": "Fases y protocolos", "cita": "Las metas en ayuno incluyen ambos extremos: 80 y 130 en Diagnóstico y Fase 1; 80 y 110 en Fase 2." }
+      },
+      "meta_2h": { "max": 160, "incluye_max": true },
+      "medicamentos": {
+        "criterio": "reduccion_minima",
+        "reduccion_minima_pct": 50,
+        "fuente": { "seccion": "Fases y protocolos", "cita": "Reducción de al menos 50%" }
+      },
+      "avance": {
+        "hacia": "FASE_2",
+        "ventana_dias": 14,
+        "ventana_fuente": { "seccion": "Fases y protocolos", "cita": "evaluados en los últimos 14 días" },
+        "ayuno": {
+          "menor_que": 100,
+          "pct_minimo": 90,
+          "minimo_lecturas": 10,
+          "solo_ayuno_al_despertar": true,
+          "lectura_70_79_aislada_no_impide": true,
+          "fuentes": [
+            { "seccion": "Fases y protocolos", "cita": "por debajo de 100 mg/dL en al menos 90% de los ayunos, con un mínimo de 10 ayunos registrados." },
+            { "seccion": "Fases y protocolos", "cita": "Una lectura aislada de 70–79 no impide el avance." },
+            { "seccion": "Fases y protocolos", "cita": "Para el criterio de avance, las lecturas bajas frecuentes, la caída brusca y la tendencia en ayuno cuenta solo el ayuno al despertar." },
+            { "seccion": "Fases y protocolos", "cita": "Las lecturas antes de comer y antes de cenar se interpretan con la meta en ayuno, pero no cuentan para avanzar de fase." }
+          ]
+        },
+        "dos_horas": {
+          "a_favor": { "min": 70, "max": 140, "incluye_extremos": true },
+          "pct_minimo": 90,
+          "minimo_lecturas": 10,
+          "con_menos_no_se_evalua": true,
+          "fuentes": [
+            { "seccion": "Fases y protocolos", "cita": "entre 100 y 140 mg/dL en al menos 90% de las mediciones." },
+            { "seccion": "Fases y protocolos", "cita": "Las lecturas de 70 a 99 sin hipoglucemia también cuentan a favor." },
+            { "seccion": "Fases y protocolos", "cita": "Los extremos 100 y 140 están incluidos." },
+            { "seccion": "Fases y protocolos", "cita": "En la práctica cuentan a favor las lecturas de 70 a 140 y en contra las menores de 70 y las mayores de 140." },
+            { "seccion": "Fases y protocolos", "cita": "Se necesitan al menos 10 mediciones de 2 horas en los últimos 14 días; con menos, este criterio no se evalúa." }
+          ]
+        },
+        "medicamentos": {
+          "reduccion_minima_pct": 50,
+          "requiere_confirmacion_medico": true,
+          "no_aplica_sin_medicamentos": true,
+          "fuentes": [
+            { "seccion": "Fases y protocolos", "cita": "si los toma, reducción de al menos 50% confirmada por su médico." },
+            { "seccion": "Fases y protocolos", "cita": "Un ajuste de medicamentos cuenta para el avance solo cuando el paciente reporta que lo indicó su médico." },
+            { "seccion": "Fases y protocolos", "cita": "Para ellos, el criterio de medicamentos no aplica." }
+          ]
+        },
+        "activacion": "boton_paciente",
+        "activacion_fuente": { "seccion": "Fases y protocolos", "cita": "Al cumplirlo, AIDA ofrece el cambio y el paciente lo activa con un botón." }
+      },
+      "fuente": { "seccion": "Fases y protocolos", "cita": "| Fase 1 | Variable, según el avance de cada paciente | Protocolo 1 | 80–130 | 160 o menos | Reducción de al menos 50% |" }
+    },
+    {
+      "id": "FASE_2",
+      "nombre": "Fase 2",
+      "orden": 2,
+      "duracion_dias": null,
+      "duracion_fuente": { "seccion": "Fases y protocolos", "cita": "Variable, según el avance de cada paciente" },
+      "protocolo": 2,
+      "meta_ayuno": {
+        "min": 80,
+        "max": 110,
+        "incluye_extremos": true,
+        "fuente": { "seccion": "Fases y protocolos", "cita": "Las metas en ayuno incluyen ambos extremos: 80 y 130 en Diagnóstico y Fase 1; 80 y 110 en Fase 2." }
+      },
+      "meta_2h": { "max": 140, "incluye_max": true },
+      "medicamentos": {
+        "criterio": "dosis_restante_maxima",
+        "dosis_restante_maxima_pct": 10,
+        "fuente": { "seccion": "Fases y protocolos", "cita": "Quedar con 10% o menos de la dosis inicial" }
+      },
+      "avance": null,
+      "fuente": { "seccion": "Fases y protocolos", "cita": "| Fase 2 | Variable, según el avance de cada paciente | Protocolo 2 | 80–110 | 140 o menos | Quedar con 10% o menos de la dosis inicial |" }
+    }
+  ]
+}
