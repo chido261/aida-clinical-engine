@@ -44,7 +44,10 @@ y se avisa a David antes de usar ese contenido.
 - Correr las pruebas antes de cada commit.
 
 ## Arquitectura v1 (resumen)
-Plan detallado: `docs/v1/plan-aida-v1.md` y el plan técnico aprobado el 18-dic-2026.
+Plan detallado: `docs/v1/plan-aida-v1.md` y el plan técnico aprobado el 18-dic-2026
+(`docs/revision/plan-maestro-v1.md`).
+El plan de la etapa 2 (casos C, A, B, CB, T, H, GA y decisiones P1–P8) está en
+`docs/revision/plan-etapa-2.md`.
 
 1. Intérprete: extrae la glucosa, el momento, los síntomas y la intención del mensaje.
 2. Motor de reglas: TypeScript puro; lee las fichas de fase y los ajustes vigentes.
