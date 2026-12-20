@@ -231,13 +231,100 @@ Para avanzar con medicamentos el motor recibe el porcentaje de reducción ya cal
   - Cuando toca un aviso, revisarSeguimiento devuelve `avisar: true` y la acción `pedir_nueva_medicion` (`seguimiento.accion_aviso`; frase "AIDA pide la nueva medición" de Notificaciones clínicas).
   - Una lectura menor de 54 antes de los 15 minutos recibe `esperar_completar_15_min` con el mensaje de nivel 2 (frase agregada al documento).
   - Urgencias sin un evento abierto también crea la alerta para el asesor (frase agregada al documento); evitar alertas duplicadas le toca a la etapa 3.
+- **Paso 6, decisiones de David del 19-dic-2026 (casos D1–D49 y pruebas S1–S5 aprobados):**
+  1. Lectura menor de 70 con síntomas de alarma de glucosa alta: urgencias con `seguridad_urgencias_hipo`; si puede tragar, `aplicar_15_15_si_puede_tragar` mientras llega a urgencias; el evento se abre y se cierra como urgencias, con alerta.
+  2. Confusión sin lectura: gana `seguridad_urgencias_hipo`.
+  3. Las urgencias por glucosa alta también crean `alerta_panel_asesor`.
+  4. Una lectura de 70 o más dentro de un evento abierto recibe solo la respuesta del protocolo (registrarControl), sin clasificación ni patrones, y no cuenta después para patrones ni para el criterio de avance. Las lecturas de un evento sí cortan la racha del valor alto que se mantiene. `Lectura` lleva el campo obligatorio `dentroDeEvento: boolean`, que se filtra dentro de avance.ts y patrones.ts; el primer ayuno del día se elige antes de quitar las del evento (si está dentro de un evento, el día no cuenta).
+  5. decidir.ts cierra primero el evento vencido con revisarSeguimiento y después procesa la lectura nueva.
+  6. Síntomas de baja sin lectura con un evento abierto: pedir la medición; si no puede medirse, `repetir_15_15`, que cuenta como un 15-15 más del evento, reinicia la cuenta de los 15 minutos del siguiente control y deja en 0 los controles seguidos de 70–84; el reloj de "sin respuesta" (P7) no cambia.
+  7. "Sin repetir" = solo el mismo identificador.
+  8. El criterio de avance se revisa con cada lectura de Fase 1 con momento y fuera de un evento; acción `ofrecer_fase_2_por_avance` (fases.json → avance.oferta). No repetir la oferta le toca a la etapa 3.
+  9. Mensaje de 70–79: por ahora `null`.
+  10. `seguridad_pedido_dosis` entra como seguridad; `mensaje` pasa a `mensajes` (lista en orden de prioridad). Con urgencias solo va el mensaje de urgencias; en los demás casos, primero el de la lectura o el evento y después `seguridad_pedido_dosis`.
+  11. Más de 240 sin momento espera a que diga el momento.
+  12. sin-cifras.test.ts revisa solo app/lib/v1/motor/; números permitidos 0, 1, 100, 24, 60 y 1000; además revisa `Date.now()` / `new Date()` sin argumentos y que no se importe JSON de config directamente.
+  13. "Refuerza la vigilancia" queda fuera del paso 6; una lectura con fecha posterior a `ahora` da ErrorEntradaMotor.
+  - Frases agregadas a reglas-clinicas-v1.md (puntos 1, 2, 3, 4, 6 y 8), con citas en fases.json, glucosa-alta.json e hipoglucemia.json. Funciones nuevas en hipoglucemia.ts: `hipoglucemiaConSintomasDeAlarma` (punto 1) y `sintomasConEventoAbierto` (punto 6).
+  - **Pendiente antes de la etapa 5:** pares de acciones equivalentes con identificador distinto (decidir.ts solo quita identificadores iguales): `consultar_medico_pronto_valorar_dosis` / `recomendar_consultar_medico_valorar_dosis`; `aumentar_carbohidratos_plato` / `respuesta_70_79_fase_1`; `verificar_porciones_carbohidratos` / `recordar_porciones_carbohidratos`; `ofrecer_fase_2` / `ofrecer_fase_2_por_avance`.
+  - **Pendiente antes de la etapa 5:** el mensaje de 70–79 queda en `null` hasta que se escriban y aprueben sus variantes en voz-de-aida.md.
+  - **Decisiones de David del 19-dic-2026 (después de guardar los cambios del paso 6):**
+    - decidir.ts ignora el `dentroDeEvento` de la lectura actual: lo calcula (después de cerrar el evento vencido) y lo devuelve para que la etapa 3 lo guarde.
+    - D47: con urgencias se quitan el mensaje y también las acciones del pedido de dosis (`no_ajustar`, `recomendar_consultar_medico`).
+  - **Nota para la etapa 3 (D22):** la lista de acciones lleva una sola `alerta_panel_asesor` aunque la pidan varias causas (hipoglucemia, lecturas bajas frecuentes, caída brusca). La etapa 3 crea las alertas a partir de `evento` y `patrones` de la decisión, no contando identificadores.
+
+#### D · Casos de decidir.ts (aprobados el 19-dic-2026)
+
+Sin medicamentos y sin evento abierto, salvo que se indique. "Alerta" = `alerta_panel_asesor`. Cifras de hipoglucemia: la lectura, 70 y 85.
+
+| # | Entrada | Resultado esperado |
+| --- | --- | --- |
+| D1 | F1, ayuno 110, con vómito (C21) | `urgencias_glucosa_alta`, mensajes [`seguridad_urgencias_glucosa_alta`], acciones [`urgencias`, alerta]; sin clasificación ni patrones; cifras [110] |
+| D2 | Síntomas de alarma (sed extrema), sin lectura (C21) | Igual que D1, cifras [] |
+| D3 | F1, 2 h de 250, con dolor en el pecho | Urgencias de glucosa alta con alerta; no se evalúa el valor alto que se mantiene |
+| D4 | F1, 2 h de 75, con falta de aire | Urgencias de glucosa alta con alerta ("con una lectura normal también son urgencias") |
+| D5 | F1, 62 con vómito | `urgencias_hipo`, mensajes [`seguridad_urgencias_hipo`], acciones [`aplicar_15_15_si_puede_tragar`, alerta]; evento abierto y cerrado como `urgencias` (1 15-15, alerta creada, lecturas [62]); cifras [62, 70, 85] |
+| D6 | Desmayo, sin evento | `urgencias_hipo`, `seguridad_urgencias_hipo` + alerta |
+| D7 | Evento abierto + "no puede tragar" | Urgencias, `nada_por_la_boca`, el evento se cierra como urgencias, alerta (una sola) |
+| D8 | F1, ayuno 65 | Abre evento, `aplicar_15_15`, `seguridad_hipo_nivel_1`, cifras [65, 70, 85]; sin patrones |
+| D9 | 50 sin momento | Abre evento con `seguridad_hipo_nivel_2`, sin preguntar el momento (P5) |
+| D10 | Evento abierto (65 hace 16 min) + 60 | Control: `repetir_15_15`, no abre otro evento (H15) |
+| D11 | Evento abierto (65 hace 16 min) + 75 en ayuno | Control 70–84: colación y volver a medir en 15 min; sin la respuesta de 70–79 ni patrones |
+| D12 | Evento abierto (65 hace 16 min) + 90 | Cierra como recuperado: `colacion_si_no_hay_comida_proxima` |
+| D13 | Evento "abierto" con la última lectura hace 70 min + nueva lectura de 62 | Primero se cierra como `sin_respuesta` (con alerta) y luego se abre un evento nuevo con los contadores en cero (H16) |
+| D14 | Evento abierto, sin lectura, a los +30 min | `seguimiento`: `pedir_nueva_medicion` + alerta |
+| D15 | Síntomas de baja sin lectura: puede medirse / no puede | `pedir_medicion_inmediata` / `aplicar_15_15` que abre evento |
+| D16 | F1, ayuno 75, sin patrón | `en_rango_baja` + `aumentar_carbohidratos_plato` |
+| D17 | F1, ayuno 78 + 2 ayunos de 70–79 en 7 días | `aumentar_carbohidratos_plato` + `ofrecer_fase_2` |
+| D18 | F1, ayuno 92 + criterio de avance cumplido | `reconocer_logro_mantener_patron` + `ofrecer_fase_2_por_avance`; cifras [92, 80, 130, 100, 70, 140] |
+| D19 | F1, ayuno 120, sin patrones activos | Solo `reconocer_logro_mantener_patron`; tendencia no evaluada |
+| D20 | F2, 2 h de 160, promedio previo de 2 h de 180 (3 lecturas) | Acciones de 2 h arriba de la meta + `volver_a_medir_segun_protocolo` + `reconocer_avance` + `recordar_meta`; cifras [160, 140, 180] |
+| D21 | F1 con medicamentos, ayuno 75; en los 7 días anteriores, 2 ayunos de 75 y 3 de 180–190 (promedio previo 140) | `consultar_medico_pronto_valorar_dosis`, `aumentar_carbohidratos_plato`, `recomendar_consultar_medico_valorar_dosis`, `registrar`, alerta; `registrar` y la alerta salen una vez |
+| D22 | Igual que D21, después de cerrar un evento vencido (la alerta la piden 3 fuentes) | Una sola alerta en la lista de acciones; el detalle de cada causa va en `evento` y `patrones` |
+| D23 | 2 h de 250, con una de 245 hace 26 h y ninguna de 240 o menos entre ellas | Acciones de 2 h arriba de la meta + `recomendar_comentar_con_medico`; cifras con 245, 250 y 240 |
+| D24 | Antes de dormir 75, F1 con medicamentos | `consultar_medico_pronto_valorar_dosis`, `aumentar_carbohidratos_plato`, `recomendar_irse_a_dormir`; sin patrones |
+| D25 | 150 sin momento | `momento_no_indicado`, preguntar el momento; no se evalúan patrones |
+| D26 | Sin lectura, sin síntomas, sin evento | `sin_decision`: acciones [], mensajes [], cifras [] |
+| D27 | Reglas modificadas (mínimo de lecturas bajas = 2) | Con 2 lecturas se activa |
+| D28 | Lectura con valor 0 | `ErrorEntradaMotor` |
+| D29 | Mismo historial con y sin la lectura actual; evento recibido | Mismo resultado; el evento y el historial recibidos no cambian |
+| D30 | 62 con vómito y "no puede tragar" | Urgencias de hipoglucemia, `nada_por_la_boca`, sin 15-15; evento cerrado como urgencias, con alerta |
+| D31 | Evento abierto (con alerta) + control de 60 con dolor en el pecho | Urgencias de hipoglucemia, 15-15 si puede tragar; el evento se cierra como urgencias, sin una segunda alerta |
+| D32 | Confusión, sin lectura | `seguridad_urgencias_hipo` + alerta, no el de glucosa alta |
+| D33 | Sed extrema sin confusión, sin lectura | `seguridad_urgencias_glucosa_alta` + alerta |
+| D34 | Evento abierto + 75 en ayuno; al día siguiente hay 2 ayunos más de 70–79 | Ese 75 no entra en el conteo: no se activan las lecturas bajas frecuentes |
+| D35 | 14 días con 10 ayunos válidos, más un 90 en ayuno dentro de un evento | El avance cuenta 10, no 11 |
+| D36 | Evento abierto, sin lectura, a los +65 min | `seguimiento`: se cierra como `sin_respuesta` con alerta; sin avisos |
+| D37 | Evento abierto + síntomas de baja, puede medirse | `pedir_medicion_inmediata`; el evento no cambia |
+| D38 | Evento abierto (un 15-15) + síntomas, no puede medirse; después, control de 65 | Primero `repetir_15_15` (2 15-15, `seguridad_hipo_nivel_1`); el control de 65 da urgencias |
+| D39 | Igual que D21 | Salen las dos, `consultar_medico_pronto_valorar_dosis` y `recomendar_consultar_medico_valorar_dosis`; `registrar` y la alerta, una vez cada una |
+| D40 | F1, 2 h de 120, criterio cumplido | `reconocer_logro_mantener_patron` + `ofrecer_fase_2_por_avance`; cifras con 100, 70 y 140 |
+| D41 | F1 sin medicamentos, ayuno 75 con lecturas bajas frecuentes y criterio cumplido | `ofrecer_fase_2` y `ofrecer_fase_2_por_avance` (identificadores distintos) |
+| D42 | F1, criterio cumplido, 150 sin momento / dentro de un evento | No se revisa el avance |
+| D43 | F2 o Diagnóstico | No se revisa el avance |
+| D44 | F1, ayuno 75 | mensajes [] |
+| D45 | Con medicamentos, ayuno 75 + "¿le bajo a la metformina?" | mensajes [`seguridad_pedido_dosis`]; acciones de 70–79 + patrones + `no_ajustar` y `recomendar_consultar_medico` |
+| D46 | 62 + pedido de dosis | mensajes [`seguridad_hipo_nivel_1`, `seguridad_pedido_dosis`] |
+| D47 | Urgencias + pedido de dosis | Solo mensajes [urgencias]; sin las acciones del pedido de dosis |
+| D48 | 250 sin momento, con una de 245 hace 26 h | `momento_no_indicado`; no se revisa el valor alto que se mantiene |
+| D49 | Lectura con fecha 1 min después de `ahora` | `ErrorEntradaMotor` |
+
+#### S · sin-cifras.test.ts (aprobadas el 19-dic-2026)
+
+| # | Prueba | Esperado |
+| --- | --- | --- |
+| S1 | El código actual de app/lib/v1/motor/ (sin *.test.ts) | Pasa: solo usa 0, 1, 100, 24, 60 y 1000 |
+| S2 | Un texto de muestra con `if (v < 70)` | Lo detecta |
+| S3 | `controlesSeguidos70a84`, `// 70–79` y `"2-digit"` | Los ignora (identificador, comentario y texto entre comillas) |
+| S4 | `Date.now()` y `new Date()` sin argumentos | Los detecta |
+| S5 | Un `import` de `config/clinica/` dentro de motor/ | Lo detecta |
 
 ---
 
 ## 4. No definido en el plan (se define al implementar, con aprobación de David)
 
-- **decidir.ts:** solo se definió el orden (seguridad: síntomas de alarma y <70 → evento abierto → lectura actual → patrones). No hay casos de prueba numerados.
-- **sin-cifras.test.ts:** solo la regla general (falla si aparece un número que no esté en la lista de permitidos: 0, 1, 100 y conversiones de tiempo). No hay lista exacta de "conversiones de tiempo".
+- **decidir.ts:** solo se definió el orden (seguridad: síntomas de alarma y <70 → evento abierto → lectura actual → patrones). No hay casos de prueba numerados. *(Resuelto el 19-dic-2026: casos D1–D49 en la sección 3.)*
+- **sin-cifras.test.ts:** solo la regla general (falla si aparece un número que no esté en la lista de permitidos: 0, 1, 100 y conversiones de tiempo). No hay lista exacta de "conversiones de tiempo". *(Resuelto el 19-dic-2026: 0, 1, 100, 24, 60 y 1000; pruebas S1–S5 en la sección 3.)*
 - **index.ts:** "las exportaciones públicas"; no se definió qué se exporta.
 - **Forma exacta de lo que devuelve cada función** (campos de la decisión, de EventoHipo, etc.): solo se describió en general.
 - **Resultado esperado de A8 con P2 aplicado:** la tabla dice "Depende de P2".

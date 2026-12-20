@@ -2,7 +2,7 @@ import { REGLAS_V1 } from "../config/cargar";
 import type { IdMomento } from "../config/esquemas";
 import { clasificarLectura, type CategoriaLectura } from "./clasificar";
 import { diaMexico, enDiasAnteriores, enUltimosDias, primeraDeCadaDia } from "./fechas";
-import { comprobarLectura, type Lectura, type Paciente, type Reglas } from "./tipos";
+import { comprobarLectura, sinLecturasDeEvento, type Lectura, type Paciente, type Reglas } from "./tipos";
 
 // Patrones de varias lecturas (docs/v1/reglas-clinicas-v1.md): lecturas bajas frecuentes,
 // caída brusca, tendencia y valor alto que se mantiene. Cada función recibe la lectura
@@ -83,6 +83,16 @@ function esPrimeraDelDia(actual: Lectura, delMismoGrupo: readonly Lectura[]): bo
 const sinHipoglucemias = (lecturas: readonly Lectura[], excluye: boolean, reglas: Reglas) =>
   excluye ? lecturas.filter((l) => l.valor >= reglas.hipoglucemia.inicio.menor_que) : [...lecturas];
 
+/** Las lecturas de un evento de hipoglucemia abierto cuentan para los patrones (por regla, no). */
+const cuentanEnEvento = (reglas: Reglas) => reglas.hipoglucemia.control.lecturas_dentro_del_evento.cuentan_para_patrones;
+
+/** Lecturas válidas para un conteo o promedio: sin las del evento y, si la regla lo pide, sin hipoglucemias. */
+const validasParaPatron = (lecturas: readonly Lectura[], excluyeHipo: boolean, reglas: Reglas) =>
+  sinHipoglucemias(sinLecturasDeEvento(lecturas, cuentanEnEvento(reglas)), excluyeHipo, reglas);
+
+/** La lectura actual puede activar un patrón (no se tomó dentro de un evento, o la regla lo permite). */
+const actualFueraDeEvento = (actual: Lectura, reglas: Reglas) => cuentanEnEvento(reglas) || !actual.dentroDeEvento;
+
 const suma = (lecturas: readonly Lectura[]) => lecturas.reduce((s, l) => s + l.valor, 0);
 
 /**
@@ -103,12 +113,15 @@ export function lecturasBajasFrecuentes(
   const inactiva = { activa: false, acciones: sinRepetir<string>([]), cifrasPermitidas };
 
   const actualCuenta =
-    ayunos.includes(actual) && enRango(actual.valor, lb) && (!lb.solo_primero_del_dia || esPrimeraDelDia(actual, ayunos));
+    ayunos.includes(actual) &&
+    actualFueraDeEvento(actual, reglas) &&
+    enRango(actual.valor, lb) &&
+    (!lb.solo_primero_del_dia || esPrimeraDelDia(actual, ayunos));
   if (!actualCuenta) return Object.freeze({ ...inactiva, conteo: 0 });
 
   const enVentana = enUltimosDias(ayunos, ahora, lb.ventana_dias);
   const unoPorDia = lb.solo_primero_del_dia ? primeraDeCadaDia(enVentana) : enVentana;
-  const validos = sinHipoglucemias(unoPorDia, lb.excluye_hipoglucemias, reglas);
+  const validos = validasParaPatron(unoPorDia, lb.excluye_hipoglucemias, reglas);
   const conteo = validos.filter((l) => enRango(l.valor, lb)).length;
   if (conteo < lb.minimo_lecturas) return Object.freeze({ ...inactiva, conteo });
 
@@ -138,13 +151,14 @@ export function caidaBrusca(
   if (cb.solo_con_medicamentos && !paciente.tomaMedicamentos) return inactiva(null, 0);
   const actualCuenta =
     ayunos.includes(actual) &&
+    actualFueraDeEvento(actual, reglas) &&
     enRango(actual.valor, cb.lectura) &&
     (!cb.solo_primero_del_dia || esPrimeraDelDia(actual, ayunos));
   if (!actualCuenta) return inactiva(null, 0);
 
   const previos = enDiasAnteriores(ayunos, actual.fecha, cb.promedio_ventana_dias);
   const unoPorDia = cb.solo_primero_del_dia ? primeraDeCadaDia(previos) : previos;
-  const validos = sinHipoglucemias(unoPorDia, cb.excluye_hipoglucemias, reglas);
+  const validos = validasParaPatron(unoPorDia, cb.excluye_hipoglucemias, reglas);
   const n = validos.length;
   const total = suma(validos);
   const promedioPrevio = n > 0 ? total / n : null;
@@ -179,6 +193,7 @@ export function tendencia(
 
   const grupo = reglas.lecturas.momentos.find((m) => m.id === actual.momento)?.grupo_patrones ?? null;
   if (grupo === null || !t.grupos.includes(grupo)) return noEvaluada(null, 0);
+  if (!actualFueraDeEvento(actual, reglas)) return noEvaluada(null, 0);
   const categoria = clasificarLectura(actual, paciente, reglas).categoria;
   if (t.solo_si_arriba_de_meta && !CATEGORIAS_ARRIBA.has(categoria)) return noEvaluada(null, 0);
 
@@ -188,7 +203,7 @@ export function tendencia(
   if (unoPorDia && !esPrimeraDelDia(actual, delMismoGrupo)) return noEvaluada(null, 0);
 
   const previos = enDiasAnteriores(delMismoGrupo, actual.fecha, t.ventana_dias);
-  const validos = sinHipoglucemias(unoPorDia ? primeraDeCadaDia(previos) : previos, t.excluye_hipoglucemias, reglas);
+  const validos = validasParaPatron(unoPorDia ? primeraDeCadaDia(previos) : previos, t.excluye_hipoglucemias, reglas);
   const n = validos.length;
   const total = suma(validos);
   const promedioPrevio = n > 0 ? total / n : null;
@@ -211,7 +226,8 @@ export function tendencia(
 /**
  * Valor alto que se mantiene: racha de lecturas consecutivas mayores que el umbral que termina
  * en la lectura actual, dentro de los últimos N días, con al menos el mínimo de lecturas y
- * separadas por más de las horas indicadas.
+ * separadas por más de las horas indicadas. Las lecturas de un evento de hipoglucemia sí
+ * cortan la racha (decisión de David, 19-dic-2026).
  */
 export function valorAltoSeMantiene(
   actual: Lectura,

@@ -19,7 +19,7 @@ function clasificar(
   reglas: Reglas = REGLAS_V1,
 ) {
   return clasificarLectura(
-    { valor, momento, fecha: FECHA },
+    { valor, momento, fecha: FECHA, dentroDeEvento: false },
     { fase, tomaMedicamentos, reduccionConfirmadaPct: null },
     reglas,
   );

@@ -603,6 +603,69 @@ describe("trazabilidad: principios.json y medicamentos.json", () => {
   });
 });
 
+describe("trazabilidad: reglas agregadas para decidir.ts (paso 6, 19-dic-2026)", () => {
+  const h = REGLAS_V1.hipoglucemia;
+  const g = REGLAS_V1.glucosaAlta;
+  const ini = h.inicio.menor_que;
+
+  it("lecturas dentro de un evento: solo respuesta de control, sin patrones ni avance", () => {
+    const l = h.control.lecturas_dentro_del_evento;
+    expect([l.solo_respuesta_de_control, l.cuentan_para_patrones, l.cuentan_para_avance]).toEqual([true, false, false]);
+    const faltan = [
+      ...frasesQueFaltan(SECCION_HIPO, [
+        `Una lectura de ${ini} mg/dL o más tomada mientras hay un evento de hipoglucemia abierto recibe solo la respuesta de la medición de control`,
+        "no cuenta, ni en ese momento ni después, para las lecturas bajas frecuentes, la caída brusca, la tendencia ni el criterio de avance.",
+      ]),
+      ...frasesQueFaltan(SECCION_FASES, [
+        "Las lecturas tomadas dentro de un evento de hipoglucemia abierto tampoco cuentan (ver Hipoglucemia).",
+      ]),
+    ];
+    expect(faltan).toEqual([]);
+  });
+
+  it("hipoglucemia con síntomas de glucosa alta: urgencias de hipoglucemia, 15-15 si puede tragar, evento y alerta", () => {
+    const c = h.urgencias.con_sintomas_de_glucosa_alta;
+    expect(c.mensaje).toBe(h.urgencias.mensaje);
+    expect([...c.acciones]).toEqual(["aplicar_15_15_si_puede_tragar"]);
+    expect(c.abre_y_cierra_evento_como).toBe(h.urgencias.cierra_evento_como);
+    expect(c.crea_alerta).toBe(true);
+    const faltan = frasesQueFaltan(SECCION_HIPO, [
+      `Si una lectura menor de ${ini} mg/dL llega con síntomas de alarma de glucosa alta (ver Glucosa alta), AIDA indica urgencias con el mensaje de urgencias de hipoglucemia`,
+    ]);
+    expect(faltan).toEqual([]);
+  });
+
+  it("confusión sin lectura: gana el mensaje de urgencias de hipoglucemia", () => {
+    const c = h.urgencias.confusion_sin_lectura;
+    expect(c.mensaje).toBe(h.urgencias.mensaje);
+    expect(c.gana_sobre_glucosa_alta).toBe(true);
+    expect([...h.urgencias.criterios]).toContain("confusion");
+  });
+
+  it("síntomas de baja con evento abierto: pedir la medición o repetir el 15-15", () => {
+    const s = h.sintomas_sin_lectura;
+    expect([...s.con_evento_abierto.acciones]).toEqual([...s.acciones]);
+    expect([...h.control.tramos[0].acciones]).toContain(s.con_evento_abierto.si_no_puede_medirse);
+    expect(s.con_evento_abierto.cuenta_como_15_15).toBe(true);
+  });
+
+  it("las urgencias por glucosa alta crean alerta", () => {
+    expect(g.sintomas_alarma.crea_alerta).toBe(true);
+    expect(frasesQueFaltan(SECCION_ALTA, ["Toda urgencia por glucosa alta crea también una alerta para el asesor en el panel."])).toEqual([]);
+  });
+
+  it("la oferta de Fase 2 por el criterio de avance tiene su propia acción", () => {
+    const o = REGLAS_V1.fases.find((f) => f.id === "FASE_1")!.avance!.oferta;
+    expect(o.accion).toBe("ofrecer_fase_2_por_avance");
+    expect(o.accion).not.toBe(REGLAS_V1.patrones.lecturas_bajas_frecuentes.sin_medicamentos.FASE_1.accion);
+    expect(
+      frasesQueFaltan(SECCION_FASES, [
+        "En la Fase 1, AIDA revisa el criterio de avance cada vez que responde a una lectura con su momento indicado y fuera de un evento de hipoglucemia.",
+      ]),
+    ).toEqual([]);
+  });
+});
+
 // Secciones sin reglas para configurar. Si cambian, se actualiza esta lista a propósito.
 const SECCIONES_SIN_CONFIG = ["Pendientes por validar", "Referencias"];
 

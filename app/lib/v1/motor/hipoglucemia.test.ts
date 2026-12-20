@@ -3,9 +3,11 @@ import { REGLAS_V1 } from "../config/cargar";
 import type { IdMomento } from "../config/esquemas";
 import {
   abrirEvento,
+  hipoglucemiaConSintomasDeAlarma,
   registrarControl,
   revisarSeguimiento,
   senalesDeUrgencia,
+  sintomasConEventoAbierto,
   sintomasSinLectura,
   type DecisionHipo,
   type EventoHipo,
@@ -18,11 +20,14 @@ import { ErrorEntradaMotor, type Lectura, type Reglas } from "./tipos";
 // Minuto 0: 19-dic-2026, 8:00 en hora de México (UTC−6).
 const BASE = new Date("2026-12-19T08:00:00-06:00").getTime();
 const t = (min: number) => new Date(BASE + min * 60 * 1000);
-const lectura = (valor: number, min: number, momento: IdMomento | null = "ayuno_al_despertar"): Lectura => ({
-  valor,
-  momento,
-  fecha: t(min),
-});
+const lectura = (
+  valor: number,
+  min: number,
+  momento: IdMomento | null = "ayuno_al_despertar",
+  dentroDeEvento = false,
+): Lectura => ({ valor, momento, fecha: t(min), dentroDeEvento });
+/** Lectura tomada con el evento abierto (los controles). */
+const enEvento = (valor: number, min: number) => lectura(valor, min, "ayuno_al_despertar", true);
 
 const COLACION_70_84 = ["colacion_proteina_carbohidrato_o_comida_proxima", "volver_a_medir_15_min"];
 const RACHA_70_84 = ["medir_cada_15_min_hasta_85", "estar_acompanado_de_familiar"];
@@ -38,7 +43,7 @@ function evento(d: DecisionHipo): EventoHipo {
 function secuencia(pasos: Array<[number, number]>, reglas: Reglas = REGLAS_V1): DecisionHipo[] {
   const [[v0, m0], ...resto] = pasos;
   const decisiones = [abrirEvento(lectura(v0, m0), reglas)];
-  for (const [v, m] of resto) decisiones.push(registrarControl(evento(decisiones[decisiones.length - 1]), lectura(v, m), reglas));
+  for (const [v, m] of resto) decisiones.push(registrarControl(evento(decisiones[decisiones.length - 1]), enEvento(v, m), reglas));
   return decisiones;
 }
 const ultima = (ds: DecisionHipo[]) => ds[ds.length - 1];
@@ -359,5 +364,112 @@ describe("hipoglucemia: resultado y configuración", () => {
     const reglas = copia as unknown as Reglas;
     expect(ultima(secuencia([[65, 0], [90, 10]])).acciones).toEqual(["esperar_completar_15_min"]);
     expect(evento(ultima(secuencia([[65, 0], [90, 10]], reglas))).estado).toBe("recuperado");
+  });
+});
+
+describe("hipoglucemia con síntomas de alarma de glucosa alta (paso 6, punto 1: D5, D30, D31)", () => {
+  it("D5: 62 con vómito, sin evento → urgencias de hipoglucemia, 15-15 si puede tragar, evento abierto y cerrado, alerta", () => {
+    const d = hipoglucemiaConSintomasDeAlarma(null, lectura(62, 0), []);
+    expect(d.mensaje).toBe("seguridad_urgencias_hipo");
+    expect(d.acciones).toEqual(["aplicar_15_15_si_puede_tragar", ALERTA]);
+    expect(d.cifrasPermitidas).toEqual([62, 70, 85]);
+    expect(evento(d)).toMatchObject({ estado: "urgencias", abiertoEn: t(0), quinceQuince: 1, alertaCreada: true });
+    expect(evento(d).lecturas.map((l) => l.valor)).toEqual([62]);
+  });
+
+  it("D30: 62 con vómito y no puede tragar → nada por la boca, sin 15-15; evento cerrado como urgencias con alerta", () => {
+    const d = hipoglucemiaConSintomasDeAlarma(null, lectura(62, 0), ["no_puede_tragar"]);
+    expect(d.mensaje).toBe("seguridad_urgencias_hipo");
+    expect(d.acciones).toEqual(["nada_por_la_boca", ALERTA]);
+    expect(evento(d)).toMatchObject({ estado: "urgencias", quinceQuince: 0, alertaCreada: true });
+  });
+
+  it("D31: evento abierto con alerta + control de 60 con dolor en el pecho → urgencias, 15-15 si puede tragar, sin segunda alerta", () => {
+    const conAlerta = evento(ultima(secuencia([[65, 0], [75, 15], [80, 30]])));
+    expect(conAlerta.alertaCreada).toBe(true);
+    const d = hipoglucemiaConSintomasDeAlarma(conAlerta, enEvento(60, 45), []);
+    expect(d.mensaje).toBe("seguridad_urgencias_hipo");
+    expect(d.acciones).toEqual(["aplicar_15_15_si_puede_tragar"]);
+    expect(evento(d)).toMatchObject({ estado: "urgencias", abiertoEn: t(0), quinceQuince: 2, alertaCreada: true });
+    expect(evento(d).lecturas).toHaveLength(4);
+  });
+
+  it("después de estas urgencias no se envían más avisos", () => {
+    const e = evento(hipoglucemiaConSintomasDeAlarma(null, lectura(62, 0), []));
+    expect(revisarSeguimiento(e, t(15))).toMatchObject({ avisar: false, acciones: [] });
+  });
+
+  it("una lectura de 70 o más no es hipoglucemia: lanza ErrorEntradaMotor", () => {
+    expect(() => hipoglucemiaConSintomasDeAlarma(null, lectura(70, 0), [])).toThrow(ErrorEntradaMotor);
+  });
+
+  it("no modifica el evento recibido", () => {
+    const e = evento(abrirEvento(lectura(65, 0)));
+    const copia = structuredClone(e);
+    hipoglucemiaConSintomasDeAlarma(e, enEvento(60, 15), []);
+    expect(e).toEqual(copia);
+  });
+});
+
+describe("síntomas de baja sin lectura con un evento abierto (paso 6, punto 6: D37, D38)", () => {
+  it("D37: puede medirse → pedir la medición; el evento no cambia", () => {
+    const e = evento(abrirEvento(lectura(65, 0)));
+    const d = sintomasConEventoAbierto(e, { puedeMedirse: true, senales: [] }, t(10));
+    expect(d.acciones).toEqual(["pedir_medicion_inmediata"]);
+    expect(d.mensaje).toBeNull();
+    expect(d.evento).toEqual(e);
+  });
+
+  it("D38: no puede medirse → repetir el 15-15, que cuenta como uno más; después, un control de 65 da urgencias", () => {
+    const e = evento(abrirEvento(lectura(65, 0)));
+    const d = sintomasConEventoAbierto(e, { puedeMedirse: false, senales: [] }, t(10));
+    expect(d.acciones).toEqual(["repetir_15_15"]);
+    expect(d.mensaje).toBe("seguridad_hipo_nivel_1");
+    expect(evento(d)).toMatchObject({ estado: "abierto", quinceQuince: 2 });
+    const control = registrarControl(evento(d), enEvento(65, 25));
+    expect(control.mensaje).toBe("seguridad_urgencias_hipo");
+    expect(evento(control).estado).toBe("urgencias");
+  });
+
+  it("respuesta c: reinicia los 15 minutos del control y los seguidos de 70–84; el reloj de \"sin respuesta\" no cambia", () => {
+    const e = evento(ultima(secuencia([[65, 0], [75, 15]])));
+    expect(e.controlesSeguidos70a84).toBe(1);
+    const d = sintomasConEventoAbierto(e, { puedeMedirse: false, senales: [] }, t(20));
+    expect(evento(d)).toMatchObject({
+      referenciaControlEn: t(20),
+      controlesSeguidos70a84: 0,
+      ultimaLecturaEn: t(15),
+      avisosEnviados: e.avisosEnviados,
+    });
+    // Una lectura a los 30 (10 min después del 15-15) todavía no cuenta como control.
+    expect(registrarControl(evento(d), enEvento(90, 30)).acciones).toEqual(["esperar_completar_15_min"]);
+    // A los 35 sí: el 90 cierra el evento.
+    expect(evento(registrarControl(evento(d), enEvento(90, 35))).estado).toBe("recuperado");
+    // P7: el aviso sigue contando desde la última lectura (minuto 15), no desde el 15-15.
+    expect(revisarSeguimiento(evento(d), t(30)).avisar).toBe(true);
+  });
+
+  it("con señales de urgencia (desmayo, no puede tragar) → urgencias y el evento se cierra", () => {
+    const e = evento(abrirEvento(lectura(65, 0)));
+    const desmayo = sintomasConEventoAbierto(e, { puedeMedirse: false, senales: ["desmayo"] }, t(10));
+    expect(desmayo.mensaje).toBe("seguridad_urgencias_hipo");
+    expect(evento(desmayo).estado).toBe("urgencias");
+    const tragar = sintomasConEventoAbierto(e, { puedeMedirse: false, senales: ["no_puede_tragar"] }, t(10));
+    expect(tragar.acciones).toEqual(["nada_por_la_boca", ALERTA]);
+  });
+
+  it("con el evento cerrado lanza ErrorEntradaMotor (sin evento abierto se usa sintomasSinLectura)", () => {
+    const cerrado = evento(ultima(secuencia([[65, 0], [85, 15]])));
+    expect(() => sintomasConEventoAbierto(cerrado, { puedeMedirse: true, senales: [] }, t(30))).toThrow(ErrorEntradaMotor);
+  });
+
+  it("obedece a la configuración: sin alerta en las urgencias con síntomas de glucosa alta", () => {
+    const copia = structuredClone(REGLAS_V1) as unknown as {
+      hipoglucemia: { urgencias: { con_sintomas_de_glucosa_alta: { crea_alerta: boolean } } };
+    };
+    copia.hipoglucemia.urgencias.con_sintomas_de_glucosa_alta.crea_alerta = false;
+    const d = hipoglucemiaConSintomasDeAlarma(null, lectura(62, 0), [], copia as unknown as Reglas);
+    expect(d.acciones).toEqual(["aplicar_15_15_si_puede_tragar"]);
+    expect(evento(d).alertaCreada).toBe(false);
   });
 });

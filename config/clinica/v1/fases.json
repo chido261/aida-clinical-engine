@@ -91,7 +91,15 @@
           ]
         },
         "activacion": "boton_paciente",
-        "activacion_fuente": { "seccion": "Fases y protocolos", "cita": "Al cumplirlo, AIDA ofrece el cambio y el paciente lo activa con un botón." }
+        "activacion_fuente": { "seccion": "Fases y protocolos", "cita": "Al cumplirlo, AIDA ofrece el cambio y el paciente lo activa con un botón." },
+        "oferta": {
+          "accion": "ofrecer_fase_2_por_avance",
+          "se_revisa": "cada_lectura_con_momento_fuera_de_evento",
+          "fuentes": [
+            { "seccion": "Fases y protocolos", "cita": "Al cumplirlo, AIDA ofrece el cambio y el paciente lo activa con un botón." },
+            { "seccion": "Fases y protocolos", "cita": "En la Fase 1, AIDA revisa el criterio de avance cada vez que responde a una lectura con su momento indicado y fuera de un evento de hipoglucemia." }
+          ]
+        }
       },
       "fuente": { "seccion": "Fases y protocolos", "cita": "| Fase 1 | Variable, según el avance de cada paciente | Protocolo 1 | 80–130 | 160 o menos | Reducción de al menos 50% |" }
     },

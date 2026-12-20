@@ -39,10 +39,12 @@
     "aplica_sin_lectura": true,
     "aplica_con_lectura_normal": true,
     "mensaje": "seguridad_urgencias_glucosa_alta",
+    "crea_alerta": true,
     "fuentes": [
       { "seccion": "Glucosa alta", "cita": "urgencias. Señales: somnolencia o confusión, sed extrema, orinar con mucha frecuencia, vómito, aliento con olor afrutado, respiración pesada, dolor en el pecho o falta de aire" },
       { "seccion": "Glucosa alta", "cita": "Los síntomas de alarma sin lectura o con una lectura normal también son urgencias." },
-      { "seccion": "Rangos meta y respuesta a lecturas", "cita": "| Cualquier valor alto con síntomas de alarma | Urgencias (ver Glucosa alta) |" }
+      { "seccion": "Rangos meta y respuesta a lecturas", "cita": "| Cualquier valor alto con síntomas de alarma | Urgencias (ver Glucosa alta) |" },
+      { "seccion": "Glucosa alta", "cita": "Toda urgencia por glucosa alta crea también una alerta para el asesor en el panel." }
     ]
   },
   "se_mantiene": {

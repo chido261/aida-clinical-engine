@@ -12,7 +12,12 @@ const AHORA = new Date("2026-12-19T20:00:00-06:00");
 const diaHace = (n: number) => new Date(Date.UTC(2026, 11, 19 - n)).toISOString().slice(0, 10);
 const en = (n: number, hora: string) => new Date(`${diaHace(n)}T${hora}:00-06:00`);
 
-const lectura = (valor: number, momento: IdMomento | null, fecha: Date): Lectura => ({ valor, momento, fecha });
+const lectura = (valor: number, momento: IdMomento | null, fecha: Date, dentroDeEvento = false): Lectura => ({
+  valor,
+  momento,
+  fecha,
+  dentroDeEvento,
+});
 const ayuno = (valor: number, dias: number, hora = "07:00") => lectura(valor, "ayuno_al_despertar", en(dias, hora));
 const dosH = (valor: number, dias: number) => lectura(valor, "dos_horas_despues_comida", en(dias, "16:00"));
 
@@ -264,5 +269,66 @@ describe("patrones: valor alto que se mantiene (GA1–GA2)", () => {
 
   it("una lectura actual de 240 o menos no la activa", () => {
     expect(ga(alta(240, 0, "10:00"), [alta(250, 2, "10:00")]).activa).toBe(false);
+  });
+});
+
+describe("patrones: lecturas tomadas dentro de un evento de hipoglucemia (paso 6, punto 4 y D34)", () => {
+  const ayunoEnEvento = (valor: number, dias: number, hora = "07:30") =>
+    lectura(valor, "ayuno_al_despertar", en(dias, hora), true);
+
+  it("D34: un 75 tomado dentro de un evento no cuenta para las lecturas bajas frecuentes", () => {
+    // Ayer: un 65 sin momento abre el evento y el 75 en ayuno es un control (dentro del evento).
+    // Sin la marca, ese 75 sería el primer ayuno del día y contaría.
+    const ayer = [lectura(65, null, en(1, "06:50")), ayunoEnEvento(75, 1, "07:10")];
+    const r = lecturasBajasFrecuentes(ayuno(75, 0), [...ayer, ayuno(75, 2)], paciente(), AHORA);
+    expect(r).toMatchObject({ activa: false, conteo: 2 });
+  });
+
+  it("D34: si el día empieza con un ayuno dentro de un evento, ese día no cuenta", () => {
+    // Un ayuno de 75 dentro de un evento abierto desde la madrugada, y después otro de 75: manda el primero.
+    const dia1 = [ayunoEnEvento(75, 1, "06:00"), ayuno(75, 1, "07:00")];
+    const r = lecturasBajasFrecuentes(ayuno(75, 0), [...dia1, ayuno(75, 2)], paciente(), AHORA);
+    expect(r).toMatchObject({ activa: false, conteo: 2 });
+  });
+
+  it("una lectura actual dentro de un evento no activa lecturas bajas frecuentes ni caída brusca", () => {
+    const actual = ayunoEnEvento(75, 0, "07:00");
+    const historial = [ayuno(75, 2), ayuno(75, 1)];
+    expect(lecturasBajasFrecuentes(actual, historial, paciente(), AHORA)).toMatchObject({ activa: false, conteo: 0 });
+    const altos = [ayuno(130, 3), ayuno(130, 2), ayuno(130, 1)];
+    expect(caidaBrusca(actual, altos, paciente("FASE_1", true))).toMatchObject({ activa: false, n: 0 });
+    // Fuera del evento, el mismo 75 sí activa la caída brusca (CB1).
+    expect(caidaBrusca(ayuno(75, 0), altos, paciente("FASE_1", true)).activa).toBe(true);
+  });
+
+  it("los ayunos previos dentro de un evento no entran en el promedio de la caída brusca", () => {
+    const previos = [ayuno(130, 3), ayuno(130, 2), lectura(200, "ayuno_al_despertar", en(1, "07:00"), true)];
+    expect(caidaBrusca(ayuno(75, 0), previos, paciente("FASE_1", true))).toMatchObject({ activa: false, n: 2 });
+  });
+
+  it("tendencia: no se evalúa una lectura dentro de un evento, y las del evento no entran en el promedio", () => {
+    const previas = [dosH(180, 3), dosH(180, 2), dosH(180, 1)];
+    const actualEnEvento = lectura(160, "dos_horas_despues_comida", en(0, "16:00"), true);
+    expect(tendencia(actualEnEvento, previas, paciente("FASE_2"))).toMatchObject({ evaluada: false, n: 0 });
+    const conEvento = [dosH(180, 3), dosH(180, 2), lectura(180, "dos_horas_despues_comida", en(1, "17:00"), true)];
+    expect(tendencia(dosH(160, 0), conEvento, paciente("FASE_2"))).toMatchObject({ evaluada: false, n: 2 });
+  });
+
+  it("valor alto que se mantiene: una lectura dentro de un evento sí corta la racha (respuesta a)", () => {
+    const inicio = lectura(250, "dos_horas_despues_comida", en(2, "16:00"));
+    const enEvento = lectura(90, "dos_horas_despues_comida", en(1, "16:00"), true);
+    const actual = lectura(250, "dos_horas_despues_comida", en(0, "16:00"));
+    expect(valorAltoSeMantiene(actual, [inicio, enEvento], AHORA).activa).toBe(false);
+    expect(valorAltoSeMantiene(actual, [inicio], AHORA).activa).toBe(true);
+  });
+
+  it("obedece a la configuración: si las lecturas del evento contaran, el 75 del evento sí entraría", () => {
+    const copia = structuredClone(REGLAS_V1) as unknown as {
+      hipoglucemia: { control: { lecturas_dentro_del_evento: { cuentan_para_patrones: boolean } } };
+    };
+    copia.hipoglucemia.control.lecturas_dentro_del_evento.cuentan_para_patrones = true;
+    const historial = [ayunoEnEvento(75, 1, "07:00"), ayuno(75, 2)];
+    const r = lecturasBajasFrecuentes(ayuno(75, 0), historial, paciente(), AHORA, copia as unknown as Reglas);
+    expect(r).toMatchObject({ activa: true, conteo: 3 });
   });
 });

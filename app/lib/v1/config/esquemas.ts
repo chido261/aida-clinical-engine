@@ -13,6 +13,8 @@ export const esquemaFuente = z.strictObject({
 const mgDl = z.number().int().positive();
 const porcentaje = z.number().int().min(0).max(100);
 const dias = z.number().int().positive();
+/** Identificador de acción que el redactor convierte en texto. */
+const esquemaAccion = z.string().regex(/^[a-z0-9_]+$/, "acción: solo minúsculas, números y _");
 
 export const idsFase = ["DIAGNOSTICO", "FASE_1", "FASE_2"] as const;
 export const esquemaIdFase = z.enum(idsFase);
@@ -81,6 +83,11 @@ const esquemaAvance = z.strictObject({
   }),
   activacion: z.literal("boton_paciente"),
   activacion_fuente: esquemaFuente,
+  oferta: z.strictObject({
+    accion: esquemaAccion,
+    se_revisa: z.literal("cada_lectura_con_momento_fuera_de_evento"),
+    fuentes: z.array(esquemaFuente).min(1),
+  }),
 });
 
 export const esquemaFase = z
@@ -155,8 +162,7 @@ export const gruposPatrones = ["ayuno_al_despertar", "dos_horas"] as const;
 const esquemaGrupoPatrones = z.enum(gruposPatrones);
 
 /** Identificador de acción para el motor (el texto al paciente lo redacta el redactor). */
-const esquemaAccion = z.string().regex(/^[a-z0-9_]+$/, "acción: solo minúsculas, números y _");
-const acciones = z.array(esquemaAccion).min(1);
+const acciones =z.array(esquemaAccion).min(1);
 const fuentes = z.array(esquemaFuente).min(1);
 
 const rangoMgDl = z
@@ -385,6 +391,12 @@ export const esquemaArchivoHipoglucemia = z
         acciones,
         fuente: esquemaFuente,
       }),
+      lecturas_dentro_del_evento: z.strictObject({
+        solo_respuesta_de_control: z.literal(true),
+        cuentan_para_patrones: z.boolean(),
+        cuentan_para_avance: z.boolean(),
+        fuentes,
+      }),
       fuentes,
     }),
     urgencias: z.strictObject({
@@ -398,6 +410,18 @@ export const esquemaArchivoHipoglucemia = z
       crea_alerta_si_no_existe: z.boolean(),
       detiene_avisos: z.boolean(),
       crea_alerta_sin_evento: z.boolean(),
+      con_sintomas_de_glucosa_alta: z.strictObject({
+        mensaje: esquemaMensajeSeguridad,
+        acciones,
+        abre_y_cierra_evento_como: z.literal("urgencias"),
+        crea_alerta: z.boolean(),
+        fuente: esquemaFuente,
+      }),
+      confusion_sin_lectura: z.strictObject({
+        mensaje: esquemaMensajeSeguridad,
+        gana_sobre_glucosa_alta: z.boolean(),
+        fuente: esquemaFuente,
+      }),
       fuentes,
     }),
     sintomas_sin_lectura: z.strictObject({
@@ -405,6 +429,12 @@ export const esquemaArchivoHipoglucemia = z
       si_no_puede_medirse: z.literal("aplicar_15_15"),
       urgencias_si: acciones,
       abre_evento: z.literal(true),
+      con_evento_abierto: z.strictObject({
+        acciones,
+        si_no_puede_medirse: z.literal("repetir_15_15"),
+        cuenta_como_15_15: z.literal(true),
+        fuente: esquemaFuente,
+      }),
       fuentes,
     }),
     seguimiento: z.strictObject({
@@ -485,6 +515,7 @@ export const esquemaArchivoGlucosaAlta = z.strictObject({
     aplica_sin_lectura: z.boolean(),
     aplica_con_lectura_normal: z.boolean(),
     mensaje: esquemaMensajeSeguridad,
+    crea_alerta: z.boolean(),
     fuentes,
   }),
   se_mantiene: z.strictObject({

@@ -15,7 +15,12 @@ const AHORA = new Date("2026-12-19T20:00:00-06:00");
 const diaHace = (n: number) => new Date(Date.UTC(2026, 11, 19 - n)).toISOString().slice(0, 10);
 const en = (n: number, hora: string) => new Date(`${diaHace(n)}T${hora}:00-06:00`);
 
-const lectura = (valor: number, momento: IdMomento, fecha: Date): Lectura => ({ valor, momento, fecha });
+const lectura = (valor: number, momento: IdMomento | null, fecha: Date, dentroDeEvento = false): Lectura => ({
+  valor,
+  momento,
+  fecha,
+  dentroDeEvento,
+});
 
 /** Un ayuno al despertar por día, empezando hoy y hacia atrás. */
 const ayunos = (valores: number[]) => valores.map((v, i) => lectura(v, "ayuno_al_despertar", en(i, "07:00")));
@@ -248,5 +253,40 @@ describe("avance: obedece a la configuración", () => {
 
   it("rechaza una lectura mal formada", () => {
     expect(() => avance([lectura(0, "ayuno_al_despertar", en(0, "07:00"))])).toThrow();
+  });
+});
+
+describe("avance: lecturas tomadas dentro de un evento de hipoglucemia (paso 6, punto 4 y D35)", () => {
+  it("D35: 10 ayunos válidos más un 90 en ayuno dentro de un evento → cuenta 10, no 11", () => {
+    // Hace 10 días: un 65 sin momento abre el evento y el 90 en ayuno es un control.
+    const evento = [lectura(65, null, en(10, "06:50")), lectura(90, "ayuno_al_despertar", en(10, "07:10"), true)];
+    const r = avance([...BUENOS_AYUNOS, ...evento, ...BUENAS_2H]);
+    expect(r.ayuno).toEqual({ evaluado: true, aFavor: 10, total: 10, excluidas: 0, cumple: true });
+  });
+
+  it("si el primer ayuno del día está dentro de un evento, el día no cuenta (aunque después haya otro)", () => {
+    const base = ayunos(repetir(90, 10)).slice(1);
+    const r = avance([
+      lectura(90, "ayuno_al_despertar", en(0, "06:00"), true),
+      lectura(90, "ayuno_al_despertar", en(0, "07:30")),
+      ...base,
+    ]);
+    expect(r.ayuno).toMatchObject({ total: 9, evaluado: false });
+  });
+
+  it("las mediciones de 2 h dentro de un evento no cuentan", () => {
+    const nueve = dosHoras(repetir(120, 9));
+    const enEvento = lectura(120, "dos_horas_despues_comida", en(5, "16:30"), true);
+    expect(avance([...BUENOS_AYUNOS, ...nueve, enEvento]).dosHoras).toMatchObject({ total: 9, evaluado: false });
+  });
+
+  it("obedece a la configuración: si las lecturas del evento contaran para el avance, entrarían", () => {
+    const copia = structuredClone(REGLAS_V1) as unknown as {
+      hipoglucemia: { control: { lecturas_dentro_del_evento: { cuentan_para_avance: boolean } } };
+    };
+    copia.hipoglucemia.control.lecturas_dentro_del_evento.cuentan_para_avance = true;
+    const enEvento = lectura(120, "dos_horas_despues_comida", en(5, "16:30"), true);
+    const r = avance([...BUENOS_AYUNOS, ...dosHoras(repetir(120, 9)), enEvento], paciente(), copia as unknown as Reglas);
+    expect(r.dosHoras).toMatchObject({ total: 10, evaluado: true });
   });
 });

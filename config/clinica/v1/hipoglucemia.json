@@ -62,6 +62,15 @@
       "acciones": ["medir_cada_15_min_hasta_85", "estar_acompanado_de_familiar", "alerta_panel_asesor"],
       "fuente": { "seccion": "Hipoglucemia", "cita": "70 a 84 en 2 controles seguidos" }
     },
+    "lecturas_dentro_del_evento": {
+      "solo_respuesta_de_control": true,
+      "cuentan_para_patrones": false,
+      "cuentan_para_avance": false,
+      "fuentes": [
+        { "seccion": "Hipoglucemia", "cita": "Una lectura de 70 mg/dL o más tomada mientras hay un evento de hipoglucemia abierto recibe solo la respuesta de la medición de control: no se interpreta con la meta de la fase y no cuenta, ni en ese momento ni después, para las lecturas bajas frecuentes, la caída brusca, la tendencia ni el criterio de avance." },
+        { "seccion": "Fases y protocolos", "cita": "Las lecturas tomadas dentro de un evento de hipoglucemia abierto tampoco cuentan (ver Hipoglucemia)." }
+      ]
+    },
     "fuentes": [
       { "seccion": "Hipoglucemia", "cita": "Ya recuperado (85 o más), si no hay comida próxima, tomar una colación con proteína y carbohidrato." },
       { "seccion": "Hipoglucemia", "cita": "todavía no está recuperado. Tomar una colación con proteína y carbohidrato (o su comida, si está próxima) y volver a medir en 15 minutos. El evento sigue abierto." },
@@ -86,6 +95,18 @@
     "crea_alerta_si_no_existe": true,
     "detiene_avisos": true,
     "crea_alerta_sin_evento": true,
+    "con_sintomas_de_glucosa_alta": {
+      "mensaje": "seguridad_urgencias_hipo",
+      "acciones": ["aplicar_15_15_si_puede_tragar"],
+      "abre_y_cierra_evento_como": "urgencias",
+      "crea_alerta": true,
+      "fuente": { "seccion": "Hipoglucemia", "cita": "Si una lectura menor de 70 mg/dL llega con síntomas de alarma de glucosa alta (ver Glucosa alta), AIDA indica urgencias con el mensaje de urgencias de hipoglucemia y, si la persona puede tragar, aplica el 15-15 mientras llega a urgencias; el evento de hipoglucemia se abre y se cierra como urgencias, con la alerta para el asesor." }
+    },
+    "confusion_sin_lectura": {
+      "mensaje": "seguridad_urgencias_hipo",
+      "gana_sobre_glucosa_alta": true,
+      "fuente": { "seccion": "Hipoglucemia", "cita": "Si hay confusión y no hay lectura, AIDA usa el mensaje de urgencias de hipoglucemia." }
+    },
     "fuentes": [
       { "seccion": "Hipoglucemia", "cita": "Si AIDA indica urgencias sin un evento abierto, también se crea la alerta para el asesor." },
       { "seccion": "Hipoglucemia", "cita": "Si AIDA indica urgencias, el evento se cierra como urgencias, se crea la alerta para el asesor si todavía no existe y no se envían más avisos de seguimiento." },
@@ -100,6 +121,12 @@
     "si_no_puede_medirse": "aplicar_15_15",
     "urgencias_si": ["confusion", "desmayo", "convulsion"],
     "abre_evento": true,
+    "con_evento_abierto": {
+      "acciones": ["pedir_medicion_inmediata"],
+      "si_no_puede_medirse": "repetir_15_15",
+      "cuenta_como_15_15": true,
+      "fuente": { "seccion": "Hipoglucemia", "cita": "Si ya hay un evento abierto, AIDA pide la medición; si no puede medirse, repite el 15-15, que cuenta como un 15-15 más del evento." }
+    },
     "fuentes": [
       { "seccion": "Hipoglucemia", "cita": "AIDA pide que se mida de inmediato; si no puede medirse, aplica el 15-15. Con confusión, desmayo o convulsión, urgencias." },
       { "seccion": "Hipoglucemia", "cita": "El 15-15 sin lectura abre un evento de hipoglucemia, con sus avisos de seguimiento y su alerta." }

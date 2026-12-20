@@ -80,7 +80,12 @@ describe("fechas: 'los N días anteriores' excluyen el día de la lectura", () =
 });
 
 describe("tipos: comprobarLectura", () => {
-  const base: Lectura = { valor: 92, momento: "dos_horas_despues_comida", fecha: mx("2026-12-19T15:00") };
+  const base: Lectura = {
+    valor: 92,
+    momento: "dos_horas_despues_comida",
+    fecha: mx("2026-12-19T15:00"),
+    dentroDeEvento: false,
+  };
 
   it("acepta una lectura bien formada, con o sin momento", () => {
     expect(comprobarLectura(base)).toBe(base);
@@ -96,5 +101,12 @@ describe("tipos: comprobarLectura", () => {
       ErrorEntradaMotor,
     );
     expect(() => comprobarLectura({ ...base, fecha: new Date("x") })).toThrow(ErrorEntradaMotor);
+  });
+
+  it("exige dentroDeEvento como boolean (paso 6, respuesta b)", () => {
+    expect(() => comprobarLectura({ ...base, dentroDeEvento: true })).not.toThrow();
+    const sinCampo = { valor: base.valor, momento: base.momento, fecha: base.fecha } as unknown as Lectura;
+    expect(() => comprobarLectura(sinCampo)).toThrow(ErrorEntradaMotor);
+    expect(() => comprobarLectura({ ...base, dentroDeEvento: "no" as unknown as boolean })).toThrow(ErrorEntradaMotor);
   });
 });

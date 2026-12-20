@@ -14,6 +14,12 @@ export interface Lectura {
   readonly momento: IdMomento | null;
   /** Instante en que se tomó la lectura (los días se cuentan en hora de México). */
   readonly fecha: Date;
+  /**
+   * Se tomó mientras había un evento de hipoglucemia abierto. Esas lecturas solo reciben la
+   * respuesta del control y no cuentan para patrones ni para el avance (hipoglucemia.json →
+   * control.lecturas_dentro_del_evento). Es obligatorio para que la etapa 3 no lo olvide.
+   */
+  readonly dentroDeEvento: boolean;
 }
 
 /** Lo que el motor necesita saber del paciente. */
@@ -37,7 +43,7 @@ const momentosValidos: ReadonlySet<string> = new Set(idsMomento);
 
 /** Comprueba que la lectura esté bien formada; si no, lanza ErrorEntradaMotor. */
 export function comprobarLectura(lectura: Lectura): Lectura {
-  const { valor, momento, fecha } = lectura;
+  const { valor, momento, fecha, dentroDeEvento } = lectura;
   if (!Number.isInteger(valor) || valor <= 0) {
     throw new ErrorEntradaMotor(`Lectura inválida: el valor debe ser un entero positivo en mg/dL (llegó ${valor})`);
   }
@@ -47,5 +53,16 @@ export function comprobarLectura(lectura: Lectura): Lectura {
   if (!(fecha instanceof Date) || Number.isNaN(fecha.getTime())) {
     throw new ErrorEntradaMotor("Lectura inválida: la fecha no es válida");
   }
+  if (typeof dentroDeEvento !== "boolean") {
+    throw new ErrorEntradaMotor("Lectura inválida: falta indicar si se tomó dentro de un evento de hipoglucemia");
+  }
   return lectura;
+}
+
+/**
+ * Quita las lecturas tomadas dentro de un evento de hipoglucemia abierto, si la regla dice que
+ * no cuentan (hipoglucemia.json → control.lecturas_dentro_del_evento).
+ */
+export function sinLecturasDeEvento<T extends Lectura>(lecturas: readonly T[], cuentan: boolean): T[] {
+  return cuentan ? [...lecturas] : lecturas.filter((l) => !l.dentroDeEvento);
 }

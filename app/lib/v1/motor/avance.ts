@@ -1,6 +1,6 @@
 import { REGLAS_V1 } from "../config/cargar";
 import { enUltimosDias, primeraDeCadaDia } from "./fechas";
-import { comprobarLectura, type Lectura, type Paciente, type Reglas } from "./tipos";
+import { comprobarLectura, sinLecturasDeEvento, type Lectura, type Paciente, type Reglas } from "./tipos";
 
 // Criterio de avance de Fase 1 a Fase 2 (docs/v1/reglas-clinicas-v1.md, "Fases y protocolos").
 // Es distinto de la meta diaria. Ninguna cifra clínica vive aquí: todo sale de `reglas`.
@@ -90,10 +90,16 @@ export function evaluarAvance(
   const umbralHipoglucemia = reglas.hipoglucemia.inicio.menor_que;
   const a = avance.ayuno;
   const d = avance.dos_horas;
+  // Las lecturas tomadas dentro de un evento de hipoglucemia abierto no cuentan para el avance.
+  const cuentanEnEvento = reglas.hipoglucemia.control.lecturas_dentro_del_evento.cuentan_para_avance;
 
-  // El primer ayuno del día manda aunque sea hipoglucemia: en ese caso el día se excluye.
+  // El primer ayuno del día manda aunque sea hipoglucemia o esté dentro de un evento:
+  // en ese caso el día se excluye (se elige el primero antes de quitar las del evento).
   const ayunosDelPeriodo = enVentana.filter((l) => l.momento !== null && idsAyuno.has(l.momento));
-  const ayunos = a.solo_primero_del_dia ? primeraDeCadaDia(ayunosDelPeriodo) : ayunosDelPeriodo;
+  const ayunos = sinLecturasDeEvento(
+    a.solo_primero_del_dia ? primeraDeCadaDia(ayunosDelPeriodo) : ayunosDelPeriodo,
+    cuentanEnEvento,
+  );
   const ayuno = evaluarCriterio(ayunos, {
     excluyeHipoglucemias: a.excluye_hipoglucemias,
     umbralHipoglucemia,
@@ -104,7 +110,10 @@ export function evaluarAvance(
   });
 
   const dosHoras = evaluarCriterio(
-    enVentana.filter((l) => l.momento !== null && idsDosHoras.has(l.momento)),
+    sinLecturasDeEvento(
+      enVentana.filter((l) => l.momento !== null && idsDosHoras.has(l.momento)),
+      cuentanEnEvento,
+    ),
     {
       excluyeHipoglucemias: d.excluye_hipoglucemias,
       umbralHipoglucemia,

@@ -225,6 +225,89 @@ export function senalesDeUrgencia(
   return cerrarPorUrgencias(evento, nadaPorLaBoca, reglas);
 }
 
+/** Señales que exigen urgencias con un evento abierto (hipoglucemia.json → urgencias). */
+function esSenalDeUrgencia(reglas: Reglas, senal: string): boolean {
+  const u = reglas.hipoglucemia.urgencias;
+  return u.criterios.includes(senal) || u.nada_por_la_boca_si.includes(senal);
+}
+
+/**
+ * Lectura menor de 70 con síntomas de alarma de glucosa alta (punto 1 del paso 6): urgencias con el
+ * mensaje de urgencias de hipoglucemia; si puede tragar, el 15-15 mientras llega a urgencias (si no
+ * puede tragar o está inconsciente, nada por la boca). El evento se abre (o se usa el abierto) y se
+ * cierra como urgencias, con la alerta si todavía no existe.
+ */
+export function hipoglucemiaConSintomasDeAlarma(
+  evento: EventoHipo | null,
+  lectura: Lectura,
+  senales: readonly SenalUrgencia[],
+  reglas: Reglas = REGLAS_V1,
+): DecisionHipo {
+  comprobarLectura(lectura);
+  const h = reglas.hipoglucemia;
+  const u = h.urgencias;
+  const c = u.con_sintomas_de_glucosa_alta;
+  if (lectura.valor >= h.inicio.menor_que) {
+    throw new ErrorEntradaMotor(`Una lectura de ${lectura.valor} no es hipoglucemia: los síntomas de alarma se atienden como glucosa alta`);
+  }
+  const nadaPorLaBoca = senales.some((x) => u.nada_por_la_boca_si.includes(x));
+  const acciones = nadaPorLaBoca ? u.acciones_nada_por_la_boca : c.acciones;
+  const conQuinceQuince = nadaPorLaBoca ? 0 : 1;
+
+  const base: EventoHipo =
+    evento !== null && evento.estado === "abierto"
+      ? {
+          ...evento,
+          ultimaLecturaEn: lectura.fecha,
+          referenciaControlEn: lectura.fecha,
+          quinceQuince: evento.quinceQuince + conQuinceQuince,
+          avisosEnviados: 0,
+          lecturas: [...evento.lecturas, lectura],
+        }
+      : {
+          estado: "abierto",
+          abiertoEn: lectura.fecha,
+          ultimaLecturaEn: lectura.fecha,
+          referenciaControlEn: lectura.fecha,
+          quinceQuince: conQuinceQuince,
+          controlesSeguidos70a84: 0,
+          alertaCreada: false,
+          avisosEnviados: 0,
+          lecturas: [lectura],
+        };
+  const cerrado: EventoHipo = { ...base, estado: c.abre_y_cierra_evento_como };
+  const r = c.crea_alerta ? conAlerta(cerrado, acciones) : { evento: cerrado, acciones: [...acciones] };
+  return decision(r.evento, r.acciones, c.mensaje, cifras(reglas, lectura.valor));
+}
+
+/**
+ * Síntomas de baja sin lectura con un evento abierto (punto 6 del paso 6): con señales de urgencia,
+ * urgencias; si puede medirse, pedir la medición; si no, repetir el 15-15, que cuenta como un 15-15
+ * más del evento. Ese 15-15 reinicia la cuenta de los minutos del siguiente control y los controles
+ * seguidos de 70–84; el reloj de "sin respuesta" (P7) no cambia, porque no hubo lectura.
+ */
+export function sintomasConEventoAbierto(
+  evento: EventoHipo,
+  sintomas: { readonly puedeMedirse: boolean; readonly senales: readonly SenalUrgencia[] },
+  ahora: Date,
+  reglas: Reglas = REGLAS_V1,
+): DecisionHipo {
+  comprobarAbierto(evento);
+  if (!(ahora instanceof Date) || Number.isNaN(ahora.getTime())) throw new ErrorEntradaMotor("Fecha inválida: ahora");
+  if (sintomas.senales.some((x) => esSenalDeUrgencia(reglas, x))) {
+    return senalesDeUrgencia(evento, sintomas.senales, reglas);
+  }
+  const s = reglas.hipoglucemia.sintomas_sin_lectura.con_evento_abierto;
+  if (sintomas.puedeMedirse) return decision(evento, s.acciones, null, cifras(reglas));
+  const repetido: EventoHipo = {
+    ...evento,
+    quinceQuince: evento.quinceQuince + (s.cuenta_como_15_15 ? 1 : 0),
+    controlesSeguidos70a84: 0,
+    referenciaControlEn: ahora,
+  };
+  return decision(repetido, [s.si_no_puede_medirse], mensajeQuinceQuince(reglas, null), cifras(reglas));
+}
+
 /**
  * Seguimiento sin respuesta (P7): cuenta desde la última lectura reportada o, si no hay, desde
  * la apertura. Avisos cada 15 min, alerta a los 30 (si no existe) y cierre "sin respuesta" a los 60.
