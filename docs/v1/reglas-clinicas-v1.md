@@ -29,7 +29,7 @@ La ruta oficial es Diagnóstico (7 días) → Fase 1 → Fase 2. Cada fase aplic
 
 **Meta diaria y criterio de avance son distintos.** La meta de la fase sirve para interpretar cada lectura. Para pasar de Fase 1 a Fase 2 se exigen niveles cercanos a los de una persona sana, evaluados en los últimos 14 días:
 
-- **Ayuno:** por debajo de 100 mg/dL en al menos 90% de los ayunos, con un mínimo de 10 ayunos registrados. Una lectura aislada de 70–79 no impide el avance.
+- **Ayuno:** por debajo de 100 mg/dL en al menos 90% de los ayunos, con un mínimo de 10 ayunos registrados. Una lectura aislada de 70–79 no impide el avance. Con menos de 10 ayunos válidos, el criterio de ayuno no se evalúa y AIDA todavía no ofrece la Fase 2 por el criterio de avance. Si hay más de una lectura de ayuno al despertar en el mismo día, solo cuenta la primera.
 - **2 horas después de comer:** entre 100 y 140 mg/dL en al menos 90% de las mediciones. Las lecturas de 70 a 99 sin hipoglucemia también cuentan a favor. Los extremos 100 y 140 están incluidos. En la práctica cuentan a favor las lecturas de 70 a 140 y en contra las mayores de 140. Se necesitan al menos 10 mediciones de 2 horas en los últimos 14 días; con menos, este criterio no se evalúa. Mientras no se evalúe, AIDA todavía no ofrece la Fase 2 por el criterio de avance (la oferta por lecturas bajas frecuentes no cambia).
 - **Medicamentos:** si los toma, reducción de al menos 50% confirmada por su médico.
 

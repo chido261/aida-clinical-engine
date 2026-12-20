@@ -59,6 +59,8 @@ const esquemaAvance = z.strictObject({
     solo_ayuno_al_despertar: z.boolean(),
     lectura_70_79_aislada_no_impide: z.boolean(),
     excluye_hipoglucemias: z.boolean(),
+    con_menos_no_se_evalua: z.boolean(),
+    solo_primero_del_dia: z.boolean(),
     fuentes: z.array(esquemaFuente).min(1),
   }),
   dos_horas: z.strictObject({

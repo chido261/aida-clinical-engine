@@ -53,7 +53,11 @@
           "solo_ayuno_al_despertar": true,
           "lectura_70_79_aislada_no_impide": true,
           "excluye_hipoglucemias": true,
+          "con_menos_no_se_evalua": true,
+          "solo_primero_del_dia": true,
           "fuentes": [
+            { "seccion": "Fases y protocolos", "cita": "Con menos de 10 ayunos válidos, el criterio de ayuno no se evalúa y AIDA todavía no ofrece la Fase 2 por el criterio de avance." },
+            { "seccion": "Fases y protocolos", "cita": "Si hay más de una lectura de ayuno al despertar en el mismo día, solo cuenta la primera." },
             { "seccion": "Fases y protocolos", "cita": "por debajo de 100 mg/dL en al menos 90% de los ayunos, con un mínimo de 10 ayunos registrados." },
             { "seccion": "Fases y protocolos", "cita": "Una lectura aislada de 70–79 no impide el avance." },
             { "seccion": "Fases y protocolos", "cita": "Las hipoglucemias (lecturas menores de 70 mg/dL) se excluyen del criterio de avance, en ayuno y en 2 horas: no cuentan a favor ni en contra, ni para el mínimo de 10 lecturas." },

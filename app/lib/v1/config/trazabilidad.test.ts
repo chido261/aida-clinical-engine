@@ -178,6 +178,13 @@ describe("trazabilidad: citas de config/clinica/v1 contra reglas-clinicas-v1.md"
   it("las hipoglucemias se excluyen del avance, en ayuno y en 2 h, sin dejar lecturas sin clasificar", () => {
     const a = REGLAS_V1.fases.find((f) => f.id === "FASE_1")!.avance!;
     expect(a.ayuno.excluye_hipoglucemias).toBe(true);
+    expect(a.ayuno.con_menos_no_se_evalua).toBe(true);
+    expect(a.ayuno.solo_primero_del_dia).toBe(true);
+    const faltan = frasesQueFaltan(SECCION_FASES, [
+      `Con menos de ${a.ayuno.minimo_lecturas} ayunos válidos, el criterio de ayuno no se evalúa y AIDA todavía no ofrece la Fase 2 por el criterio de avance.`,
+      "Si hay más de una lectura de ayuno al despertar en el mismo día, solo cuenta la primera.",
+    ]);
+    expect(faltan).toEqual([]);
     expect(a.dos_horas.excluye_hipoglucemias).toBe(true);
     expect(a.ayuno.minimo_lecturas, "la frase usa un solo mínimo para ayuno y 2 h").toBe(a.dos_horas.minimo_lecturas);
     expect(a.dos_horas.a_favor.min, "a partir del umbral de hipoglucemia, 2 h cuenta a favor").toBe(

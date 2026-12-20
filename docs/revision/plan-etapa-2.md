@@ -197,6 +197,15 @@ Para avanzar con medicamentos el motor recibe el porcentaje de reducción ya cal
   - A2 y A8: con menos de 10 ayunos válidos, el criterio de ayuno queda como no evaluado y no se ofrece la Fase 2.
   - A8: 10 ayunos con un 65 → 9 ayunos válidos; no se evalúa porque faltan 10.
   - A9: el 69 a las 2 h ya no cuenta en contra; se excluye.
+- **Paso 3, decisiones de David del 19-dic-2026 (tabla A1–A15 aprobada):**
+  - Resultado: { ayuno: {evaluado, aFavor, total, excluidas, cumple}, dosHoras: {evaluado, aFavor, total, excluidas, cumple}, medicamentos: {aplica, reduccionPct, cumple}, ofrecerFase2 }.
+  - Diagnóstico y Fase 2: evaluarAvance devuelve null.
+  - Si hay más de una lectura de ayuno al despertar en el mismo día, solo cuenta la primera.
+  - El primer ayuno al despertar del día manda aunque sea menor de 70: en ese caso el día no cuenta (se excluye), porque una lectura posterior ya no es un ayuno real después del 15-15.
+  - cifrasPermitidas del avance: 100, 70 y 140 (de fases.json).
+  - Con menos de 10 ayunos válidos, el ayuno no se evalúa (frase agregada a reglas-clinicas-v1.md, con cita en fases.json).
+  - A6: con un ayuno por día, en la ventana de 14 días caben como máximo 14 ayunos, así que "20 ayunos" no es posible. Se prueba 13/14 cumple y 12/14 no cumple, y con reglas modificadas (ventana de 20 días) 18/20 cumple y 17/20 no cumple.
+  - Medicamentos: sin medicamentos el criterio no aplica y `cumple = true` (no impide ofrecer la Fase 2).
 
 ---
 
