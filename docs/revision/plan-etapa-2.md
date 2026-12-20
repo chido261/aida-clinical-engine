@@ -215,6 +215,22 @@ Para avanzar con medicamentos el motor recibe el porcentaje de reducción ya cal
   6. Resultado: `{ activa, acciones, cifrasPermitidas }` más `conteo` (lecturas bajas frecuentes), `promedioPrevio` y `n` (caída brusca), `evaluada`, `mejora`, `promedioPrevio` y `n` (tendencia), `desde` y `hasta` (valor alto que se mantiene).
   7. Las acciones repetidas entre patrones las quita decidir.ts.
   - Frases agregadas a reglas-clinicas-v1.md, con cita en patrones.json y glucosa-alta.json.
+- **Paso 5, decisiones de David del 19-dic-2026 (tabla H1–H16 aprobada):**
+  1. Evento: `{ estado (abierto | recuperado | sin_respuesta | urgencias), abiertoEn, ultimaLecturaEn, quinceQuince, controlesSeguidos70a84, alertaCreada, avisosEnviados, lecturas }`. Funciones `abrirEvento`, `registrarControl`, `sintomasSinLectura` y `revisarSeguimiento`; devuelven `{ evento, acciones, mensaje, cifrasPermitidas }` sin modificar el evento recibido.
+  2. La colación de 70–84 se indica una sola vez después de cada 15-15. En el segundo control seguido de 70–84 y los siguientes: `medir_cada_15_min_hasta_85` y `estar_acompanado_de_familiar`; la alerta solo la primera vez. Ejemplo: 65 → 75 (colación) → 65 (15-15 n.º 2) → 75 (colación otra vez; los seguidos vuelven a 1) → 80 (medir cada 15 min y acompañado, sin alerta si ya hubo una).
+  3. Como máximo una alerta por evento, sea cual sea la causa.
+  4. Control de 54–69 y 15-15 sin lectura: `seguridad_hipo_nivel_1`.
+  5. Después de urgencias, el evento se cierra con estado `urgencias`, se crea la alerta si todavía no existe y no se envían más avisos.
+  6. `nada_por_la_boca` es una acción en hipoglucemia.json (urgencias.acciones_nada_por_la_boca).
+  7. `revisarSeguimiento(evento, ahora)` calcula los avisos desde la última lectura (o desde la apertura) y usa `avisosEnviados` para no repetirlos; con una lectura nueva, `avisosEnviados` vuelve a 0 (P7).
+  8. Una lectura tomada antes de los 15 minutos se registra, pero no cuenta como control; AIDA pide esperar a completar los 15 minutos (`esperar_completar_15_min`). Caso de prueba: 65 → (5 min) 66 → (10 min) 68 no da urgencias.
+  9. cifrasPermitidas: la lectura, 70 y 85.
+  10. Las lecturas sin momento cuentan como control si ya pasaron los 15 minutos.
+  - Párrafo agregado a reglas-clinicas-v1.md ("Una lectura tomada antes de que pasen 15 minutos…"), con citas en hipoglucemia.json.
+  - Cifras de regla pasadas a hipoglucemia.json: `urgencias.quince_quince_para_urgencias = 2` ("después del segundo 15-15") y `control.dos_controles_seguidos_70_84.controles = 2` ("70 a 84 en 2 controles seguidos").
+  - Cuando toca un aviso, revisarSeguimiento devuelve `avisar: true` y la acción `pedir_nueva_medicion` (`seguimiento.accion_aviso`; frase "AIDA pide la nueva medición" de Notificaciones clínicas).
+  - Una lectura menor de 54 antes de los 15 minutos recibe `esperar_completar_15_min` con el mensaje de nivel 2 (frase agregada al documento).
+  - Urgencias sin un evento abierto también crea la alerta para el asesor (frase agregada al documento); evitar alertas duplicadas le toca a la etapa 3.
 
 ---
 

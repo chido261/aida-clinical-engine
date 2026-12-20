@@ -383,6 +383,34 @@ describe("trazabilidad: hipoglucemia.json", () => {
     const baja = REGLAS_V1.lecturas.respuestas.find((r) => r.id === "en_rango_baja") as { min: number };
     expect(ini).toBe(baja.min);
   });
+
+  it("control antes de tiempo, colación, una alerta por evento y cierre por urgencias coinciden con el documento", () => {
+    const c = h.control;
+    const u = h.urgencias;
+    expect(c.antes_de_tiempo.cuenta_como_control).toBe(false);
+    expect(c.colacion_70_84_una_vez_por_15_15).toBe(true);
+    expect(c.max_alertas_por_evento).toBe(1);
+    expect([u.crea_alerta_si_no_existe, u.detiene_avisos]).toEqual([true, true]);
+    expect(u.acciones_nada_por_la_boca).toEqual(["nada_por_la_boca"]);
+    expect(c.antes_de_tiempo.mensaje_nivel_2_si_corresponde).toBe(true);
+    expect(u.crea_alerta_sin_evento).toBe(true);
+    expect(u.quince_quince_para_urgencias, "\"después del segundo 15-15\"").toBe(2);
+    expect(h.seguimiento.accion_aviso).toBe("pedir_nueva_medicion");
+    const m = c.a_los_minutos;
+    const faltan = frasesQueFaltan(SECCION_HIPO, [
+      `${medio.min} a ${medio.max} en ${c.dos_controles_seguidos_70_84.controles} controles seguidos`,
+      `Si esa lectura antes de tiempo es menor de ${n2.menor_que} mg/dL, AIDA usa el mensaje de nivel 2 y sigue pidiendo esperar a completar los ${m} minutos.`,
+      "Si AIDA indica urgencias sin un evento abierto, también se crea la alerta para el asesor.",
+      "después del segundo 15-15 sigue por debajo de",
+      "pide la nueva medición",
+      `Una lectura tomada antes de que pasen ${m} minutos se registra, pero no cuenta como control; AIDA pide esperar a completar los ${m} minutos.`,
+      `La colación de ${medio.min} a ${medio.max} se indica una sola vez después de cada 15-15; en los controles siguientes de ${medio.min} a ${medio.max}, AIDA pide seguir midiendo cada ${m} minutos y estar acompañado de un familiar.`,
+      "Se crea como máximo una alerta para el asesor por evento.",
+      "Si AIDA indica urgencias, el evento se cierra como urgencias, se crea la alerta para el asesor si todavía no existe y no se envían más avisos de seguimiento.",
+      "Si no puede tragar o está inconsciente, no se le da nada por la boca.",
+    ]);
+    expect(faltan).toEqual([]);
+  });
 });
 
 describe("trazabilidad: glucosa-alta.json", () => {

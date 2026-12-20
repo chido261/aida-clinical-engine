@@ -368,19 +368,36 @@ export const esquemaArchivoHipoglucemia = z
     control: z.strictObject({
       a_los_minutos: minutos,
       recuperado_desde: mgDl,
+      antes_de_tiempo: z.strictObject({
+        cuenta_como_control: z.boolean(),
+        acciones,
+        mensaje_nivel_2_si_corresponde: z.boolean(),
+      }),
+      colacion_70_84_una_vez_por_15_15: z.boolean(),
+      max_alertas_por_evento: z.literal(1),
       tramos: z.tuple([
         z.strictObject({ id: z.literal("menor_70"), menor_que: mgDl, acciones, evento: z.literal("abierto") }),
         z.strictObject({ id: z.literal("de_70_a_84"), min: mgDl, max: mgDl, acciones, evento: z.literal("abierto") }),
         z.strictObject({ id: z.literal("recuperado"), desde: mgDl, acciones, evento: z.literal("cerrar") }),
       ]),
-      dos_controles_seguidos_70_84: z.strictObject({ acciones }),
+      dos_controles_seguidos_70_84: z.strictObject({
+        controles: z.number().int().min(2),
+        acciones,
+        fuente: esquemaFuente,
+      }),
       fuentes,
     }),
     urgencias: z.strictObject({
       criterios: acciones,
       nada_por_la_boca_si: acciones,
+      acciones_nada_por_la_boca: acciones,
       mensaje: esquemaMensajeSeguridad,
       cuenta_todos_los_15_15_del_evento: z.literal(true),
+      quince_quince_para_urgencias: z.number().int().min(2),
+      cierra_evento_como: z.literal("urgencias"),
+      crea_alerta_si_no_existe: z.boolean(),
+      detiene_avisos: z.boolean(),
+      crea_alerta_sin_evento: z.boolean(),
       fuentes,
     }),
     sintomas_sin_lectura: z.strictObject({
@@ -393,6 +410,7 @@ export const esquemaArchivoHipoglucemia = z
     seguimiento: z.strictObject({
       abre_evento: z.literal(true),
       primer_aviso_minutos: minutos,
+      accion_aviso: esquemaAccion,
       repetir_cada_minutos: minutos,
       incluso_en_silencio: z.boolean(),
       cuenta_en_limite_diario: z.boolean(),

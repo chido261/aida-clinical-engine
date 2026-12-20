@@ -115,6 +115,8 @@ Toda lectura menor de 70 mg/dL activa el protocolo 15-15 de inmediato, con o sin
 
 El umbral de recuperado (85 mg/dL) es distinto del umbral de inicio (70 mg/dL): si la hipoglucemia vino por medicamentos, la glucosa puede volver a bajar. El rango seguro para cerrar el evento es 85 mg/dL o más.
 
+Una lectura tomada antes de que pasen 15 minutos se registra, pero no cuenta como control; AIDA pide esperar a completar los 15 minutos. La colación de 70 a 84 se indica una sola vez después de cada 15-15; en los controles siguientes de 70 a 84, AIDA pide seguir midiendo cada 15 minutos y estar acompañado de un familiar. Se crea como máximo una alerta para el asesor por evento. Si AIDA indica urgencias, el evento se cierra como urgencias, se crea la alerta para el asesor si todavía no existe y no se envían más avisos de seguimiento. Si esa lectura antes de tiempo es menor de 54 mg/dL, AIDA usa el mensaje de nivel 2 y sigue pidiendo esperar a completar los 15 minutos. Si AIDA indica urgencias sin un evento abierto, también se crea la alerta para el asesor.
+
 **Urgencias de inmediato** si hay confusión, desmayo o convulsión, si la persona no puede tragar, o si la glucosa no sube de 70 después de repetir. Si no puede tragar o está inconsciente, no se le da nada por la boca. "Después de repetir" significa que la medición de control después del segundo 15-15 sigue por debajo de 70. Se cuentan todos los 15-15 del mismo evento, sean seguidos o no.
 
 - **Menos de 54 mg/dL:** hipoglucemia nivel 2, con un mensaje más firme ([ADA](https://diabetes.org/sites/default/files/2025-04/Severe-Hypoglycemia-Patient-2025-4-22-25.pdf)).

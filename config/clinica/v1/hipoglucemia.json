@@ -49,13 +49,18 @@
   "control": {
     "a_los_minutos": 15,
     "recuperado_desde": 85,
+    "antes_de_tiempo": { "cuenta_como_control": false, "acciones": ["esperar_completar_15_min"], "mensaje_nivel_2_si_corresponde": true },
+    "colacion_70_84_una_vez_por_15_15": true,
+    "max_alertas_por_evento": 1,
     "tramos": [
       { "id": "menor_70", "menor_que": 70, "acciones": ["repetir_15_15"], "evento": "abierto" },
       { "id": "de_70_a_84", "min": 70, "max": 84, "acciones": ["colacion_proteina_carbohidrato_o_comida_proxima", "volver_a_medir_15_min"], "evento": "abierto" },
       { "id": "recuperado", "desde": 85, "acciones": ["colacion_si_no_hay_comida_proxima"], "evento": "cerrar" }
     ],
     "dos_controles_seguidos_70_84": {
-      "acciones": ["medir_cada_15_min_hasta_85", "estar_acompanado_de_familiar", "alerta_panel_asesor"]
+      "controles": 2,
+      "acciones": ["medir_cada_15_min_hasta_85", "estar_acompanado_de_familiar", "alerta_panel_asesor"],
+      "fuente": { "seccion": "Hipoglucemia", "cita": "70 a 84 en 2 controles seguidos" }
     },
     "fuentes": [
       { "seccion": "Hipoglucemia", "cita": "Ya recuperado (85 o más), si no hay comida próxima, tomar una colación con proteína y carbohidrato." },
@@ -63,15 +68,27 @@
       { "seccion": "Hipoglucemia", "cita": "AIDA recomienda seguir midiendo cada 15 minutos hasta llegar a 85, estar acompañado de un familiar, y crea una alerta para el asesor en el panel." },
       { "seccion": "Hipoglucemia", "cita": "recuperado; se cierra el evento." },
       { "seccion": "Hipoglucemia", "cita": "Si vuelve a bajar de 70 en cualquier control, se aplica de nuevo el 15-15." },
-      { "seccion": "Hipoglucemia", "cita": "El umbral de recuperado (85 mg/dL) es distinto del umbral de inicio (70 mg/dL): si la hipoglucemia vino por medicamentos, la glucosa puede volver a bajar. El rango seguro para cerrar el evento es 85 mg/dL o más." }
+      { "seccion": "Hipoglucemia", "cita": "El umbral de recuperado (85 mg/dL) es distinto del umbral de inicio (70 mg/dL): si la hipoglucemia vino por medicamentos, la glucosa puede volver a bajar. El rango seguro para cerrar el evento es 85 mg/dL o más." },
+      { "seccion": "Hipoglucemia", "cita": "Una lectura tomada antes de que pasen 15 minutos se registra, pero no cuenta como control; AIDA pide esperar a completar los 15 minutos." },
+      { "seccion": "Hipoglucemia", "cita": "La colación de 70 a 84 se indica una sola vez después de cada 15-15; en los controles siguientes de 70 a 84, AIDA pide seguir midiendo cada 15 minutos y estar acompañado de un familiar." },
+      { "seccion": "Hipoglucemia", "cita": "Se crea como máximo una alerta para el asesor por evento." },
+      { "seccion": "Hipoglucemia", "cita": "Si esa lectura antes de tiempo es menor de 54 mg/dL, AIDA usa el mensaje de nivel 2 y sigue pidiendo esperar a completar los 15 minutos." }
     ]
   },
   "urgencias": {
     "criterios": ["confusion", "desmayo", "convulsion", "no_puede_tragar", "control_menor_70_tras_segundo_15_15"],
     "nada_por_la_boca_si": ["no_puede_tragar", "inconsciente"],
+    "acciones_nada_por_la_boca": ["nada_por_la_boca"],
     "mensaje": "seguridad_urgencias_hipo",
     "cuenta_todos_los_15_15_del_evento": true,
+    "quince_quince_para_urgencias": 2,
+    "cierra_evento_como": "urgencias",
+    "crea_alerta_si_no_existe": true,
+    "detiene_avisos": true,
+    "crea_alerta_sin_evento": true,
     "fuentes": [
+      { "seccion": "Hipoglucemia", "cita": "Si AIDA indica urgencias sin un evento abierto, también se crea la alerta para el asesor." },
+      { "seccion": "Hipoglucemia", "cita": "Si AIDA indica urgencias, el evento se cierra como urgencias, se crea la alerta para el asesor si todavía no existe y no se envían más avisos de seguimiento." },
       { "seccion": "Hipoglucemia", "cita": "si hay confusión, desmayo o convulsión, si la persona no puede tragar, o si la glucosa no sube de 70 después de repetir." },
       { "seccion": "Hipoglucemia", "cita": "Si no puede tragar o está inconsciente, no se le da nada por la boca." },
       { "seccion": "Hipoglucemia", "cita": "\"Después de repetir\" significa que la medición de control después del segundo 15-15 sigue por debajo de 70." },
@@ -91,6 +108,7 @@
   "seguimiento": {
     "abre_evento": true,
     "primer_aviso_minutos": 15,
+    "accion_aviso": "pedir_nueva_medicion",
     "repetir_cada_minutos": 15,
     "incluso_en_silencio": true,
     "cuenta_en_limite_diario": false,
