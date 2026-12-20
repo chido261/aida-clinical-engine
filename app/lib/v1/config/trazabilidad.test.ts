@@ -294,6 +294,26 @@ describe("trazabilidad: patrones.json", () => {
       expect(grupos.has(g), `grupo ${g}`).toBe(true);
     }
   });
+
+  it("un ayuno por día, hipoglucemias fuera y promedio redondeado: campos y frases del documento", () => {
+    const lb = p.lecturas_bajas_frecuentes;
+    const cb = p.caida_brusca;
+    const t = p.tendencia;
+    expect([lb.solo_primero_del_dia, cb.solo_primero_del_dia, t.ayuno_solo_primero_del_dia]).toEqual([true, true, true]);
+    expect([lb.excluye_hipoglucemias, cb.excluye_hipoglucemias, t.excluye_hipoglucemias]).toEqual([true, true, true]);
+    expect(t.promedio_en_mensaje).toBe("redondeado_al_entero");
+    const hipo = REGLAS_V1.hipoglucemia.inicio.menor_que;
+    const faltan = [
+      ...frasesQueFaltan(SECCION_FASES, [
+        `En las lecturas bajas frecuentes, la caída brusca y la tendencia en ayuno también cuenta solo la primera lectura de ayuno al despertar de cada día, y las hipoglucemias (lecturas menores de ${hipo} mg/dL) no entran en los conteos ni en los promedios.`,
+      ]),
+      ...frasesQueFaltan(SECCION_RANGOS, [
+        "Cuando AIDA menciona el promedio, lo redondea al entero más cercano.",
+        `Las hipoglucemias (lecturas menores de ${hipo} mg/dL) no entran en el promedio.`,
+      ]),
+    ];
+    expect(faltan).toEqual([]);
+  });
 });
 
 const SECCION_HIPO = "Hipoglucemia";
@@ -376,7 +396,7 @@ describe("trazabilidad: glucosa-alta.json", () => {
       `caminar ${c.min}–${c.max} minutos si es seguro, revisar la última comida`,
       `Señales: ${listaEnDoc(g.sintomas_alarma.sintomas, "o")}`,
       `si la glucosa supera ${m.mayor_que} mg/dL por más de un día`,
-      `al menos ${m.minimo_lecturas} lecturas mayores de ${m.mayor_que} mg/dL separadas por más de ${m.separadas_mas_de_horas} horas, sin ninguna lectura de ${m.mayor_que} mg/dL o menos entre ellas.`,
+      `al menos ${m.minimo_lecturas} lecturas mayores de ${m.mayor_que} mg/dL separadas por más de ${m.separadas_mas_de_horas} horas, sin ninguna lectura de ${m.mayor_que} mg/dL o menos entre ellas. Esas lecturas deben estar dentro de los últimos ${m.ventana_dias} días.`,
     ]);
     expect(faltan, `Cifras de glucosa alta que no aparecen en "## ${SECCION_ALTA}":\n${faltan.join("\n")}`).toEqual([]);
     expect(m.separadas_mas_de_horas, "\"más de un día\" = más de 24 horas").toBe(24);

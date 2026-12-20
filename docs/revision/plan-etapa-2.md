@@ -206,6 +206,15 @@ Para avanzar con medicamentos el motor recibe el porcentaje de reducción ya cal
   - Con menos de 10 ayunos válidos, el ayuno no se evalúa (frase agregada a reglas-clinicas-v1.md, con cita en fases.json).
   - A6: con un ayuno por día, en la ventana de 14 días caben como máximo 14 ayunos, así que "20 ayunos" no es posible. Se prueba 13/14 cumple y 12/14 no cumple, y con reglas modificadas (ventana de 20 días) 18/20 cumple y 17/20 no cumple.
   - Medicamentos: sin medicamentos el criterio no aplica y `cumple = true` (no impide ofrecer la Fase 2).
+- **Paso 4, decisiones de David del 19-dic-2026 (tabla B, CB, T y GA aprobada):**
+  1. En lecturas bajas frecuentes, caída brusca y tendencia en ayuno cuenta solo la primera lectura de ayuno al despertar de cada día.
+  2. Las hipoglucemias (menores de 70) no entran en los conteos ni en los promedios, también en el promedio de la tendencia de 2 h.
+  3. Lectura que activa cada patrón: lecturas bajas frecuentes y caída brusca, un ayuno al despertar de 70–79 (la caída brusca lo exige); tendencia, `ayuno_arriba_de_meta` o `dos_horas_arriba_de_meta` de clasificarLectura; valor alto que se mantiene, una lectura mayor de 240.
+  4. Valor alto que se mantiene: la racha debe estar dentro de los últimos 7 días.
+  5. cifrasPermitidas: lecturas bajas frecuentes 70 y 79; caída brusca, la lectura, 130, 70 y 79; tendencia, la lectura y el promedio previo redondeado al entero más cercano (solo para mencionarlo; la comparación sigue sin redondear); valor alto que se mantiene, las lecturas de la racha y 240.
+  6. Resultado: `{ activa, acciones, cifrasPermitidas }` más `conteo` (lecturas bajas frecuentes), `promedioPrevio` y `n` (caída brusca), `evaluada`, `mejora`, `promedioPrevio` y `n` (tendencia), `desde` y `hasta` (valor alto que se mantiene).
+  7. Las acciones repetidas entre patrones las quita decidir.ts.
+  - Frases agregadas a reglas-clinicas-v1.md, con cita en patrones.json y glucosa-alta.json.
 
 ---
 

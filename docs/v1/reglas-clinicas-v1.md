@@ -35,7 +35,7 @@ La ruta oficial es Diagnóstico (7 días) → Fase 1 → Fase 2. Cada fase aplic
 
 Las hipoglucemias (lecturas menores de 70 mg/dL) se excluyen del criterio de avance, en ayuno y en 2 horas: no cuentan a favor ni en contra, ni para el mínimo de 10 lecturas. Una hipoglucemia no es un dato de control, sino un evento con su propio protocolo (ver Hipoglucemia).
 
-Para el criterio de avance, las lecturas bajas frecuentes, la caída brusca y la tendencia en ayuno cuenta solo el ayuno al despertar. Las lecturas antes de comer y antes de cenar se interpretan con la meta en ayuno, pero no cuentan para avanzar de fase.
+Para el criterio de avance, las lecturas bajas frecuentes, la caída brusca y la tendencia en ayuno cuenta solo el ayuno al despertar. Las lecturas antes de comer y antes de cenar se interpretan con la meta en ayuno, pero no cuentan para avanzar de fase. En las lecturas bajas frecuentes, la caída brusca y la tendencia en ayuno también cuenta solo la primera lectura de ayuno al despertar de cada día, y las hipoglucemias (lecturas menores de 70 mg/dL) no entran en los conteos ni en los promedios.
 
 Los días se cuentan como días de calendario en hora de México (America/Mexico_City). "En 7 días" y "los últimos 14 días" incluyen el día de hoy; "los 7 días anteriores" (tendencia y caída brusca) no incluyen el día de la lectura.
 
@@ -83,7 +83,7 @@ En Diagnóstico, la respuesta a una lectura de 70–79 mg/dL es la misma que en 
 
 Antes de comer o antes de cenar, una lectura por arriba de la meta en ayuno no recibe la respuesta de ayuno por arriba de la meta, sino la de valor alto sin síntomas: agua natural, caminar 10–15 minutos si es seguro, revisar la última comida y volver a medir según el protocolo.
 
-**Tendencia:** cada cuerpo avanza a su ritmo. Una lectura arriba de la meta no se interpreta sola: AIDA la compara con el promedio de los 7 días anteriores del mismo tipo (ayuno con ayuno, 2 horas con 2 horas), si hay al menos 3 lecturas. Si mejoró, reconoce el avance y recuerda la meta. Mejoró significa que la lectura es menor que ese promedio; si es igual, no cuenta como mejora. Por ejemplo, en Fase 2, 160 después de comer, cuando hace 7 días el promedio era 180, es una mejora.
+**Tendencia:** cada cuerpo avanza a su ritmo. Una lectura arriba de la meta no se interpreta sola: AIDA la compara con el promedio de los 7 días anteriores del mismo tipo (ayuno con ayuno, 2 horas con 2 horas), si hay al menos 3 lecturas. Si mejoró, reconoce el avance y recuerda la meta. Mejoró significa que la lectura es menor que ese promedio; si es igual, no cuenta como mejora. Cuando AIDA menciona el promedio, lo redondea al entero más cercano. Las hipoglucemias (lecturas menores de 70 mg/dL) no entran en el promedio. Por ejemplo, en Fase 2, 160 después de comer, cuando hace 7 días el promedio era 180, es una mejora.
 
 ## Glucosa alta
 
@@ -93,7 +93,7 @@ Valor alto significa una lectura por arriba de la meta de la fase para ese momen
 
 - **Valor alto sin síntomas:** AIDA responde con calma. Sugiere agua natural, caminar 10–15 minutos si es seguro, revisar la última comida y volver a medir según el protocolo.
 - **Valor alto con síntomas de alarma:** urgencias. Señales: somnolencia o confusión, sed extrema, orinar con mucha frecuencia, vómito, aliento con olor afrutado, respiración pesada, dolor en el pecho o falta de aire ([ADA](https://diabetes.org/sites/default/files/2023-09/medical-alert-tear-out-card.pdf)). Los síntomas de alarma sin lectura o con una lectura normal también son urgencias.
-- **Valor alto que se mantiene:** AIDA recomienda comentarlo con su médico. Como referencia, si la glucosa supera 240 mg/dL por más de un día ([MedlinePlus](https://medlineplus.gov/ency/patientinstructions/000079.htm)). Se considera que se mantiene cuando hay al menos 2 lecturas mayores de 240 mg/dL separadas por más de 24 horas, sin ninguna lectura de 240 mg/dL o menos entre ellas.
+- **Valor alto que se mantiene:** AIDA recomienda comentarlo con su médico. Como referencia, si la glucosa supera 240 mg/dL por más de un día ([MedlinePlus](https://medlineplus.gov/ency/patientinstructions/000079.htm)). Se considera que se mantiene cuando hay al menos 2 lecturas mayores de 240 mg/dL separadas por más de 24 horas, sin ninguna lectura de 240 mg/dL o menos entre ellas. Esas lecturas deben estar dentro de los últimos 7 días.
 - AIDA nunca indica dosis correctivas de insulina ni de otros medicamentos.
 
 ## Hipoglucemia

@@ -1,5 +1,5 @@
 import { REGLAS_V1 } from "../config/cargar";
-import { diaMexico, enUltimosDias } from "./fechas";
+import { enUltimosDias, primeraDeCadaDia } from "./fechas";
 import { comprobarLectura, type Lectura, type Paciente, type Reglas } from "./tipos";
 
 // Criterio de avance de Fase 1 a Fase 2 (docs/v1/reglas-clinicas-v1.md, "Fases y protocolos").
@@ -40,16 +40,6 @@ const alcanzaPorcentaje = (aFavor: number, total: number, pct: number) => aFavor
 
 const enRango = (valor: number, min: number, max: number, incluyeExtremos: boolean) =>
   incluyeExtremos ? valor >= min && valor <= max : valor > min && valor < max;
-
-/** Primera lectura de cada día de calendario en hora de México. */
-function primeraDeCadaDia(lecturas: readonly Lectura[]): Lectura[] {
-  const porDia = new Map<string, Lectura>();
-  for (const l of [...lecturas].sort((a, b) => a.fecha.getTime() - b.fecha.getTime())) {
-    const dia = diaMexico(l.fecha);
-    if (!porDia.has(dia)) porDia.set(dia, l);
-  }
-  return [...porDia.values()];
-}
 
 function evaluarCriterio(
   lecturas: readonly Lectura[],

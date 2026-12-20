@@ -206,3 +206,7 @@ Preguntas:
 
 - ✔ Resuelta (18-dic): para el criterio de avance, lecturas bajas frecuentes, caída brusca y tendencia en ayuno cuenta SOLO el ayuno al despertar. Las de antes de comer y antes de cenar se interpretan con la meta de ayuno, pero no cuentan para avanzar de fase. (Ya está en reglas-clinicas-v1.md.)
 - El enlace de reservación: pendiente; mientras tanto el botón queda oculto. No bloquea ninguna etapa.
+
+## Requisito de David (19-dic-2026): conversación con IA, no un bot de preguntas y respuestas
+
+AIDA debe funcionar como una IA conversacional: entiende lenguaje natural y el contexto del paciente (historial, fase, perfil, listas de alimentos) y responde de forma natural y personalizada. No debe funcionar buscando el mensaje en una tabla de preguntas y respuestas. El motor de reglas solo decide lo clínico cuando hay una glucosa, síntomas o medicamentos; todo lo demás (dudas de alimentación, motivación, hábitos) lo conversa la IA libremente, usando los protocolos y el catálogo como contexto. En la etapa 5 se probarán conversaciones libres, no solo los casos del motor.

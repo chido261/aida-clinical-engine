@@ -60,6 +60,16 @@ export function enUltimosDias<T extends { readonly fecha: Date }>(
   });
 }
 
+/** El primer elemento (el más temprano) de cada día de calendario en hora de México. */
+export function primeraDeCadaDia<T extends { readonly fecha: Date }>(elementos: readonly T[]): T[] {
+  const porDia = new Map<string, T>();
+  for (const e of [...elementos].sort((a, b) => a.fecha.getTime() - b.fecha.getTime())) {
+    const dia = diaMexico(e.fecha);
+    if (!porDia.has(dia)) porDia.set(dia, e);
+  }
+  return [...porDia.values()];
+}
+
 /** Elementos de "los N días anteriores" a `referencia`, sin incluir el día de `referencia`. */
 export function enDiasAnteriores<T extends { readonly fecha: Date }>(
   elementos: readonly T[],

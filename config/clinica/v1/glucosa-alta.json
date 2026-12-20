@@ -50,8 +50,10 @@
     "minimo_lecturas": 2,
     "separadas_mas_de_horas": 24,
     "sin_lecturas_de_240_o_menos_entre_ellas": true,
+    "ventana_dias": 7,
     "accion": "recomendar_comentar_con_medico",
     "fuentes": [
+      { "seccion": "Glucosa alta", "cita": "Esas lecturas deben estar dentro de los últimos 7 días." },
       { "seccion": "Glucosa alta", "cita": "AIDA recomienda comentarlo con su médico. Como referencia, si la glucosa supera 240 mg/dL por más de un día" },
       { "seccion": "Glucosa alta", "cita": "Se considera que se mantiene cuando hay al menos 2 lecturas mayores de 240 mg/dL separadas por más de 24 horas, sin ninguna lectura de 240 mg/dL o menos entre ellas." }
     ]
