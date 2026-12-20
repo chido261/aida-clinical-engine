@@ -193,6 +193,10 @@ Para avanzar con medicamentos el motor recibe el porcentaje de reducción ya cal
   - La acción del 15-15 es `aplicar_15_15`.
   - `cifras_permitidas` = el valor de la lectura y los límites de la meta aplicada.
   - En hipoglucemia, `cifras_permitidas` = la lectura, el umbral de inicio (70) y el umbral de recuperado (85), tomados de hipoglucemia.json; no se usan 54 ni 69 (decisión de David, 19-dic-2026).
+- **P2 cambiada por David el 19-dic-2026:** las hipoglucemias (menores de 70) se excluyen del criterio de avance, en ayuno y en 2 h: no cuentan a favor ni en contra, ni para el mínimo de 10 lecturas. Razón: una hipoglucemia no es un dato de control, es un evento con su propio protocolo. Reemplaza la frase "Un ayuno menor de 70 cuenta en contra." y lo que dice la tabla de decisiones sobre P2.
+  - A2 y A8: con menos de 10 ayunos válidos, el criterio de ayuno queda como no evaluado y no se ofrece la Fase 2.
+  - A8: 10 ayunos con un 65 → 9 ayunos válidos; no se evalúa porque faltan 10.
+  - A9: el 69 a las 2 h ya no cuenta en contra; se excluye.
 
 ---
 

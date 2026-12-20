@@ -29,9 +29,11 @@ La ruta oficial es Diagnóstico (7 días) → Fase 1 → Fase 2. Cada fase aplic
 
 **Meta diaria y criterio de avance son distintos.** La meta de la fase sirve para interpretar cada lectura. Para pasar de Fase 1 a Fase 2 se exigen niveles cercanos a los de una persona sana, evaluados en los últimos 14 días:
 
-- **Ayuno:** por debajo de 100 mg/dL en al menos 90% de los ayunos, con un mínimo de 10 ayunos registrados. Una lectura aislada de 70–79 no impide el avance. Un ayuno menor de 70 cuenta en contra.
-- **2 horas después de comer:** entre 100 y 140 mg/dL en al menos 90% de las mediciones. Las lecturas de 70 a 99 sin hipoglucemia también cuentan a favor. Los extremos 100 y 140 están incluidos. En la práctica cuentan a favor las lecturas de 70 a 140 y en contra las menores de 70 y las mayores de 140. Se necesitan al menos 10 mediciones de 2 horas en los últimos 14 días; con menos, este criterio no se evalúa. Mientras no se evalúe, AIDA todavía no ofrece la Fase 2 por el criterio de avance (la oferta por lecturas bajas frecuentes no cambia).
+- **Ayuno:** por debajo de 100 mg/dL en al menos 90% de los ayunos, con un mínimo de 10 ayunos registrados. Una lectura aislada de 70–79 no impide el avance.
+- **2 horas después de comer:** entre 100 y 140 mg/dL en al menos 90% de las mediciones. Las lecturas de 70 a 99 sin hipoglucemia también cuentan a favor. Los extremos 100 y 140 están incluidos. En la práctica cuentan a favor las lecturas de 70 a 140 y en contra las mayores de 140. Se necesitan al menos 10 mediciones de 2 horas en los últimos 14 días; con menos, este criterio no se evalúa. Mientras no se evalúe, AIDA todavía no ofrece la Fase 2 por el criterio de avance (la oferta por lecturas bajas frecuentes no cambia).
 - **Medicamentos:** si los toma, reducción de al menos 50% confirmada por su médico.
+
+Las hipoglucemias (lecturas menores de 70 mg/dL) se excluyen del criterio de avance, en ayuno y en 2 horas: no cuentan a favor ni en contra, ni para el mínimo de 10 lecturas. Una hipoglucemia no es un dato de control, sino un evento con su propio protocolo (ver Hipoglucemia).
 
 Para el criterio de avance, las lecturas bajas frecuentes, la caída brusca y la tendencia en ayuno cuenta solo el ayuno al despertar. Las lecturas antes de comer y antes de cenar se interpretan con la meta en ayuno, pero no cuentan para avanzar de fase.
 

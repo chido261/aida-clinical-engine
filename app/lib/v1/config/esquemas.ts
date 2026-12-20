@@ -58,6 +58,7 @@ const esquemaAvance = z.strictObject({
     minimo_lecturas: z.number().int().positive(),
     solo_ayuno_al_despertar: z.boolean(),
     lectura_70_79_aislada_no_impide: z.boolean(),
+    excluye_hipoglucemias: z.boolean(),
     fuentes: z.array(esquemaFuente).min(1),
   }),
   dos_horas: z.strictObject({
@@ -67,6 +68,7 @@ const esquemaAvance = z.strictObject({
     pct_minimo: porcentaje,
     minimo_lecturas: z.number().int().positive(),
     con_menos_no_se_evalua: z.boolean(),
+    excluye_hipoglucemias: z.boolean(),
     fuentes: z.array(esquemaFuente).min(1),
   }),
   medicamentos: z.strictObject({

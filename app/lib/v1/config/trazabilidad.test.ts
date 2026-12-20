@@ -165,13 +165,24 @@ describe("trazabilidad: citas de config/clinica/v1 contra reglas-clinicas-v1.md"
       `evaluados en los últimos ${a.ventana_dias} días`,
       `por debajo de ${a.ayuno.menor_que} mg/dL en al menos ${a.ayuno.pct_minimo}% de los ayunos, con un mínimo de ${a.ayuno.minimo_lecturas} ayunos registrados.`,
       `en al menos ${a.dos_horas.pct_minimo}% de las mediciones.`,
-      `cuentan a favor las lecturas de ${a.dos_horas.a_favor.min} a ${a.dos_horas.a_favor.max} y en contra las menores de ${a.dos_horas.a_favor.min} y las mayores de ${a.dos_horas.a_favor.max}.`,
+      `cuentan a favor las lecturas de ${a.dos_horas.a_favor.min} a ${a.dos_horas.a_favor.max} y en contra las mayores de ${a.dos_horas.a_favor.max}.`,
+      `Las hipoglucemias (lecturas menores de ${REGLAS_V1.hipoglucemia.inicio.menor_que} mg/dL) se excluyen del criterio de avance, en ayuno y en 2 horas: no cuentan a favor ni en contra, ni para el mínimo de ${a.ayuno.minimo_lecturas} lecturas.`,
       `Se necesitan al menos ${a.dos_horas.minimo_lecturas} mediciones de 2 horas en los últimos ${a.ventana_dias} días; con menos, este criterio no se evalúa.`,
       `reducción de al menos ${a.medicamentos.reduccion_minima_pct}% confirmada por su médico.`,
     ];
     const faltan = frases.filter((f) => !seccion.includes(f));
     expect(faltan, `Cifras del avance que no aparecen en "## ${SECCION_FASES}":\n${faltan.join("\n")}`).toEqual([]);
     expect(a.dos_horas.a_favor.incluye_extremos).toBe(true);
+  });
+
+  it("las hipoglucemias se excluyen del avance, en ayuno y en 2 h, sin dejar lecturas sin clasificar", () => {
+    const a = REGLAS_V1.fases.find((f) => f.id === "FASE_1")!.avance!;
+    expect(a.ayuno.excluye_hipoglucemias).toBe(true);
+    expect(a.dos_horas.excluye_hipoglucemias).toBe(true);
+    expect(a.ayuno.minimo_lecturas, "la frase usa un solo mínimo para ayuno y 2 h").toBe(a.dos_horas.minimo_lecturas);
+    expect(a.dos_horas.a_favor.min, "a partir del umbral de hipoglucemia, 2 h cuenta a favor").toBe(
+      REGLAS_V1.hipoglucemia.inicio.menor_que,
+    );
   });
 });
 
