@@ -251,6 +251,11 @@ Para avanzar con medicamentos el motor recibe el porcentaje de reducción ya cal
   - **Decisiones de David del 19-dic-2026 (después de guardar los cambios del paso 6):**
     - decidir.ts ignora el `dentroDeEvento` de la lectura actual: lo calcula (después de cerrar el evento vencido) y lo devuelve para que la etapa 3 lo guarde.
     - D47: con urgencias se quitan el mensaje y también las acciones del pedido de dosis (`no_ajustar`, `recomendar_consultar_medico`).
+  - **Decisiones de David del 19-dic-2026 (al escribir decidir.ts), casos D50–D57:**
+    - Decisiones de implementación aceptadas: las cifras de los patrones solo se suman si el patrón se activa, y las del avance solo cuando se ofrece la Fase 2; caso `pedido_dosis` cuando el mensaje solo pide cambiar la dosis; urgencias de glucosa alta con un evento abierto cierran el evento como urgencias, con la alerta si no existe.
+    - 1a: señales de urgencia de hipoglucemia con una lectura de 70 o más y sin evento abierto → urgencias con `seguridad_urgencias_glucosa_alta` y alerta, nunca el mensaje de hipoglucemia; la confusión cuenta como "somnolencia o confusión"; si no puede tragar o está inconsciente, además `nada_por_la_boca` (glucosa-alta.json → sintomas_alarma.con_senales_de_hipoglucemia).
+    - 1b: sin lectura, señales de urgencia junto con síntomas de glucosa alta → `seguridad_urgencias_hipo` con alerta; `nada_por_la_boca` si no puede tragar o está inconsciente (hipoglucemia.json → urgencias.senales_sin_lectura_con_glucosa_alta).
+    - 2: lectura menor de 70 con cualquiera de las 5 señales y sin evento abierto → el evento se abre y se cierra como urgencias, con alerta; confusión, desmayo o convulsión → `aplicar_15_15_si_puede_tragar`; no puede tragar o inconsciente → `nada_por_la_boca` (la misma regla que la decisión 1; hipoglucemia.json → urgencias.lectura_menor_70_con_senales_sin_evento). Función `hipoglucemiaConSenalesDeUrgencia`.
   - **Nota para la etapa 3 (D22):** la lista de acciones lleva una sola `alerta_panel_asesor` aunque la pidan varias causas (hipoglucemia, lecturas bajas frecuentes, caída brusca). La etapa 3 crea las alertas a partir de `evento` y `patrones` de la decisión, no contando identificadores.
 
 #### D · Casos de decidir.ts (aprobados el 19-dic-2026)
@@ -308,6 +313,14 @@ Sin medicamentos y sin evento abierto, salvo que se indique. "Alerta" = `alerta_
 | D47 | Urgencias + pedido de dosis | Solo mensajes [urgencias]; sin las acciones del pedido de dosis |
 | D48 | 250 sin momento, con una de 245 hace 26 h | `momento_no_indicado`; no se revisa el valor alto que se mantiene |
 | D49 | Lectura con fecha 1 min después de `ahora` | `ErrorEntradaMotor` |
+| D50 | 2 h de 250 + desmayo, sin evento (1a) | `urgencias_glucosa_alta`, mensajes [`seguridad_urgencias_glucosa_alta`], acciones [`urgencias`, alerta], cifras [250], sin evento |
+| D51 | Ayuno 110 + confusión (señal), sin evento (1a) | Igual que D50: urgencias de glucosa alta, nunca el mensaje de hipoglucemia |
+| D52 | 2 h de 180 + no puede tragar, sin evento (1a) | Urgencias de glucosa alta, acciones [`urgencias`, `nada_por_la_boca`, alerta] |
+| D53 | Sin lectura: desmayo + sed extrema (1b) | `urgencias_hipo`, mensajes [`seguridad_urgencias_hipo`], acciones [alerta], sin evento |
+| D54 | Sin lectura: inconsciente + vómito (1b) | `urgencias_hipo`, acciones [`nada_por_la_boca`, alerta] |
+| D55 | Ayuno 60 + desmayo, sin evento (2) | `urgencias_hipo`, mensajes [`seguridad_urgencias_hipo`], acciones [`aplicar_15_15_si_puede_tragar`, alerta]; evento abierto y cerrado como `urgencias`, 1 15-15, lecturas [60], alerta creada; cifras [60, 70, 85]. Con no puede tragar o inconsciente: [`nada_por_la_boca`, alerta], 0 15-15 |
+| D56 | Evento abierto + control de 60 con desmayo (2) | Sin cambio: se cierra ese evento como urgencias, sin abrir otro |
+| D57 | Evento abierto + control de 90 con desmayo (1a) | Sin cambio: con evento abierto manda la hipoglucemia (`seguridad_urgencias_hipo`); el evento se cierra como urgencias |
 
 #### S · sin-cifras.test.ts (aprobadas el 19-dic-2026)
 

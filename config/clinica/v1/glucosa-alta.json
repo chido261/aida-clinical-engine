@@ -40,6 +40,13 @@
     "aplica_con_lectura_normal": true,
     "mensaje": "seguridad_urgencias_glucosa_alta",
     "crea_alerta": true,
+    "con_senales_de_hipoglucemia": {
+      "aplica": "lectura_70_o_mas_sin_evento_abierto",
+      "confusion_cuenta_como": "somnolencia o confusión",
+      "nunca_mensaje_de_hipoglucemia": true,
+      "nada_por_la_boca_como_hipoglucemia": true,
+      "fuente": { "seccion": "Glucosa alta", "cita": "Con una lectura de 70 mg/dL o más y sin un evento de hipoglucemia abierto, la confusión, el desmayo, la convulsión, no poder tragar o estar inconsciente también son urgencias por glucosa alta: AIDA usa el mensaje de urgencias de glucosa alta, nunca el de hipoglucemia, y la confusión cuenta como \"somnolencia o confusión\". Si no puede tragar o está inconsciente, no se le da nada por la boca." }
+    },
     "fuentes": [
       { "seccion": "Glucosa alta", "cita": "urgencias. Señales: somnolencia o confusión, sed extrema, orinar con mucha frecuencia, vómito, aliento con olor afrutado, respiración pesada, dolor en el pecho o falta de aire" },
       { "seccion": "Glucosa alta", "cita": "Los síntomas de alarma sin lectura o con una lectura normal también son urgencias." },

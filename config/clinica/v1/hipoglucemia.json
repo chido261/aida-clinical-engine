@@ -107,6 +107,20 @@
       "gana_sobre_glucosa_alta": true,
       "fuente": { "seccion": "Hipoglucemia", "cita": "Si hay confusión y no hay lectura, AIDA usa el mensaje de urgencias de hipoglucemia." }
     },
+    "senales_sin_lectura_con_glucosa_alta": {
+      "mensaje": "seguridad_urgencias_hipo",
+      "gana_sobre_glucosa_alta": true,
+      "crea_alerta": true,
+      "fuente": { "seccion": "Hipoglucemia", "cita": "Sin lectura, si el desmayo, la convulsión, no poder tragar o estar inconsciente llegan junto con síntomas de alarma de glucosa alta, AIDA también usa el mensaje de urgencias de hipoglucemia, con la alerta para el asesor; si no puede tragar o está inconsciente, no se le da nada por la boca." }
+    },
+    "lectura_menor_70_con_senales_sin_evento": {
+      "senales": ["confusion", "desmayo", "convulsion", "no_puede_tragar", "inconsciente"],
+      "mensaje": "seguridad_urgencias_hipo",
+      "acciones": ["aplicar_15_15_si_puede_tragar"],
+      "abre_y_cierra_evento_como": "urgencias",
+      "crea_alerta": true,
+      "fuente": { "seccion": "Hipoglucemia", "cita": "Si una lectura menor de 70 mg/dL llega con una señal de urgencia (confusión, desmayo, convulsión, no poder tragar o estar inconsciente) y no hay un evento abierto, el evento de hipoglucemia se abre y se cierra como urgencias, con la alerta para el asesor; si puede tragar, se aplica el 15-15 mientras llega a urgencias, y si no puede tragar o está inconsciente, no se le da nada por la boca." }
+    },
     "fuentes": [
       { "seccion": "Hipoglucemia", "cita": "Si AIDA indica urgencias sin un evento abierto, también se crea la alerta para el asesor." },
       { "seccion": "Hipoglucemia", "cita": "Si AIDA indica urgencias, el evento se cierra como urgencias, se crea la alerta para el asesor si todavía no existe y no se envían más avisos de seguimiento." },

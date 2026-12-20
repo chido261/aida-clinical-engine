@@ -3,6 +3,7 @@ import { REGLAS_V1 } from "../config/cargar";
 import type { IdMomento } from "../config/esquemas";
 import {
   abrirEvento,
+  hipoglucemiaConSenalesDeUrgencia,
   hipoglucemiaConSintomasDeAlarma,
   registrarControl,
   revisarSeguimiento,
@@ -471,5 +472,29 @@ describe("síntomas de baja sin lectura con un evento abierto (paso 6, punto 6: 
     const d = hipoglucemiaConSintomasDeAlarma(null, lectura(62, 0), [], copia as unknown as Reglas);
     expect(d.acciones).toEqual(["aplicar_15_15_si_puede_tragar"]);
     expect(evento(d).alertaCreada).toBe(false);
+  });
+});
+
+describe("lectura menor de 70 con una señal de urgencia, sin evento (paso 6, punto 2)", () => {
+  it("confusión, desmayo o convulsión → 15-15 si puede tragar; evento abierto y cerrado como urgencias, con alerta", () => {
+    for (const s of ["confusion", "desmayo", "convulsion"] as const) {
+      const d = hipoglucemiaConSenalesDeUrgencia(lectura(60, 0), [s]);
+      expect(d.mensaje, s).toBe("seguridad_urgencias_hipo");
+      expect(d.acciones, s).toEqual(["aplicar_15_15_si_puede_tragar", ALERTA]);
+      expect(evento(d), s).toMatchObject({ estado: "urgencias", quinceQuince: 1, alertaCreada: true });
+    }
+  });
+
+  it("no puede tragar o inconsciente → nada por la boca, sin 15-15", () => {
+    for (const s of ["no_puede_tragar", "inconsciente"] as const) {
+      const d = hipoglucemiaConSenalesDeUrgencia(lectura(60, 0), [s]);
+      expect(d.acciones, s).toEqual(["nada_por_la_boca", ALERTA]);
+      expect(evento(d).quinceQuince, s).toBe(0);
+    }
+  });
+
+  it("sin señales o con una lectura de 70 o más → ErrorEntradaMotor", () => {
+    expect(() => hipoglucemiaConSenalesDeUrgencia(lectura(60, 0), [])).toThrow(ErrorEntradaMotor);
+    expect(() => hipoglucemiaConSenalesDeUrgencia(lectura(70, 0), ["desmayo"])).toThrow(ErrorEntradaMotor);
   });
 });

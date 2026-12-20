@@ -654,6 +654,41 @@ describe("trazabilidad: reglas agregadas para decidir.ts (paso 6, 19-dic-2026)",
     expect(frasesQueFaltan(SECCION_ALTA, ["Toda urgencia por glucosa alta crea también una alerta para el asesor en el panel."])).toEqual([]);
   });
 
+  it("1a: señales de hipoglucemia con lectura de 70 o más, sin evento → urgencias de glucosa alta", () => {
+    const s = g.sintomas_alarma.con_senales_de_hipoglucemia;
+    expect([...g.sintomas_alarma.sintomas]).toContain(s.confusion_cuenta_como);
+    expect(s.nunca_mensaje_de_hipoglucemia).toBe(true);
+    expect(
+      frasesQueFaltan(SECCION_ALTA, [
+        `Con una lectura de ${ini} mg/dL o más y sin un evento de hipoglucemia abierto, la confusión, el desmayo, la convulsión, no poder tragar o estar inconsciente también son urgencias por glucosa alta`,
+        `la confusión cuenta como "${s.confusion_cuenta_como}".`,
+      ]),
+    ).toEqual([]);
+  });
+
+  it("1b: señales sin lectura junto con síntomas de glucosa alta → urgencias de hipoglucemia con alerta", () => {
+    const s = h.urgencias.senales_sin_lectura_con_glucosa_alta;
+    expect(s.mensaje).toBe(h.urgencias.mensaje);
+    expect([s.gana_sobre_glucosa_alta, s.crea_alerta]).toEqual([true, true]);
+  });
+
+  it("2: lectura menor de 70 con una señal de urgencia, sin evento → abre y cierra el evento como urgencias", () => {
+    const s = h.urgencias.lectura_menor_70_con_senales_sin_evento;
+    expect(s.mensaje).toBe(h.urgencias.mensaje);
+    expect([...s.acciones]).toEqual([...h.urgencias.con_sintomas_de_glucosa_alta.acciones]);
+    expect(s.abre_y_cierra_evento_como).toBe(h.urgencias.cierra_evento_como);
+    expect(s.crea_alerta).toBe(true);
+    // Las cinco señales: las de urgencias y las de "nada por la boca".
+    const conocidas = new Set([...h.urgencias.criterios, ...h.urgencias.nada_por_la_boca_si]);
+    for (const x of s.senales) expect(conocidas.has(x), x).toBe(true);
+    expect([...s.senales].sort()).toEqual(["confusion", "convulsion", "desmayo", "inconsciente", "no_puede_tragar"]);
+    expect(
+      frasesQueFaltan(SECCION_HIPO, [
+        `Si una lectura menor de ${ini} mg/dL llega con una señal de urgencia (confusión, desmayo, convulsión, no poder tragar o estar inconsciente) y no hay un evento abierto`,
+      ]),
+    ).toEqual([]);
+  });
+
   it("la oferta de Fase 2 por el criterio de avance tiene su propia acción", () => {
     const o = REGLAS_V1.fases.find((f) => f.id === "FASE_1")!.avance!.oferta;
     expect(o.accion).toBe("ofrecer_fase_2_por_avance");

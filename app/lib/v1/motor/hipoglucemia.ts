@@ -42,6 +42,8 @@ export type SenalUrgencia = "confusion" | "desmayo" | "convulsion" | "no_puede_t
 
 /** Identificador de la alerta al asesor (hipoglucemia.json → control.dos_controles_seguidos_70_84). */
 const ALERTA = "alerta_panel_asesor";
+/** Identificador de la alerta al asesor, para el resto del motor. */
+export const ACCION_ALERTA = ALERTA;
 const MS_POR_MINUTO = 60 * 1000;
 
 const minutosEntre = (desde: Date, hasta: Date) => (hasta.getTime() - desde.getTime()) / MS_POR_MINUTO;
@@ -243,10 +245,43 @@ export function hipoglucemiaConSintomasDeAlarma(
   senales: readonly SenalUrgencia[],
   reglas: Reglas = REGLAS_V1,
 ): DecisionHipo {
+  return urgenciasConLecturaBaja(evento, lectura, senales, reglas.hipoglucemia.urgencias.con_sintomas_de_glucosa_alta, reglas);
+}
+
+/**
+ * Lectura menor de 70 con una señal de urgencia (confusión, desmayo, convulsión, no puede tragar o
+ * inconsciente) y sin evento abierto (punto 2 del paso 6): la misma regla que con síntomas de
+ * alarma de glucosa alta. El evento se abre y se cierra como urgencias, con la alerta; si puede
+ * tragar, el 15-15 mientras llega a urgencias; si no puede tragar o está inconsciente, nada por la boca.
+ */
+export function hipoglucemiaConSenalesDeUrgencia(
+  lectura: Lectura,
+  senales: readonly SenalUrgencia[],
+  reglas: Reglas = REGLAS_V1,
+): DecisionHipo {
+  const s = reglas.hipoglucemia.urgencias.lectura_menor_70_con_senales_sin_evento;
+  if (!senales.some((x) => s.senales.includes(x))) {
+    throw new ErrorEntradaMotor("No hay señales de urgencia reconocidas");
+  }
+  return urgenciasConLecturaBaja(null, lectura, senales, s, reglas);
+}
+
+/** Regla común de las dos funciones anteriores (bloque de hipoglucemia.json → urgencias). */
+function urgenciasConLecturaBaja(
+  evento: EventoHipo | null,
+  lectura: Lectura,
+  senales: readonly SenalUrgencia[],
+  c: {
+    readonly mensaje: string;
+    readonly acciones: readonly string[];
+    readonly abre_y_cierra_evento_como: EstadoEvento;
+    readonly crea_alerta: boolean;
+  },
+  reglas: Reglas,
+): DecisionHipo {
   comprobarLectura(lectura);
   const h = reglas.hipoglucemia;
   const u = h.urgencias;
-  const c = u.con_sintomas_de_glucosa_alta;
   if (lectura.valor >= h.inicio.menor_que) {
     throw new ErrorEntradaMotor(`Una lectura de ${lectura.valor} no es hipoglucemia: los síntomas de alarma se atienden como glucosa alta`);
   }

@@ -422,6 +422,20 @@ export const esquemaArchivoHipoglucemia = z
         gana_sobre_glucosa_alta: z.boolean(),
         fuente: esquemaFuente,
       }),
+      senales_sin_lectura_con_glucosa_alta: z.strictObject({
+        mensaje: esquemaMensajeSeguridad,
+        gana_sobre_glucosa_alta: z.boolean(),
+        crea_alerta: z.boolean(),
+        fuente: esquemaFuente,
+      }),
+      lectura_menor_70_con_senales_sin_evento: z.strictObject({
+        senales: acciones,
+        mensaje: esquemaMensajeSeguridad,
+        acciones,
+        abre_y_cierra_evento_como: z.literal("urgencias"),
+        crea_alerta: z.boolean(),
+        fuente: esquemaFuente,
+      }),
       fuentes,
     }),
     sintomas_sin_lectura: z.strictObject({
@@ -516,6 +530,13 @@ export const esquemaArchivoGlucosaAlta = z.strictObject({
     aplica_con_lectura_normal: z.boolean(),
     mensaje: esquemaMensajeSeguridad,
     crea_alerta: z.boolean(),
+    con_senales_de_hipoglucemia: z.strictObject({
+      aplica: z.literal("lectura_70_o_mas_sin_evento_abierto"),
+      confusion_cuenta_como: z.string().min(1),
+      nunca_mensaje_de_hipoglucemia: z.literal(true),
+      nada_por_la_boca_como_hipoglucemia: z.boolean(),
+      fuente: esquemaFuente,
+    }),
     fuentes,
   }),
   se_mantiene: z.strictObject({
